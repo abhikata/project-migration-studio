@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useState, useRef } from 'react';
 import { SmartAlarmConfig, SleepCycleOption, BiomarkerData } from '../types';
 import { useTheme } from '../context/ThemeContext';

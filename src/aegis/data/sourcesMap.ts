@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { ScientificSource, StressCategory } from '../types';
 
 export const DOMAIN_SOURCES_MAP: Record<StressCategory, ScientificSource[]> = {

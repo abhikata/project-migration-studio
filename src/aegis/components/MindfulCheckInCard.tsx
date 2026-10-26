@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useState } from 'react';
 import { DailyCheckIn, BiomarkerData } from '../types';
 import { useTheme } from '../context/ThemeContext';

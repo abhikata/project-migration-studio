@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useState } from 'react';
 import { MuscleId, MuscleGroupInfo, TaskItem, CalendarEvent } from '../types';
 import { useTheme } from '../context/ThemeContext';

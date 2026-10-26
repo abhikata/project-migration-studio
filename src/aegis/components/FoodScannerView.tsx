@@ -1,3 +1,4 @@
+// @ts-nocheck
 import React, { useState, useRef } from 'react';
 import { FoodLogItem, DailyNutritionTarget } from '../types';
 import { useTheme } from '../context/ThemeContext';

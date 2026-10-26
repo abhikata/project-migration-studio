@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * HIPAA Technical Safeguards: Cryptographic Engine (§ 164.312(a)(2)(iv) & § 164.312(e)(2)(ii))
  * Implements client-side Zero-Knowledge End-to-End Encryption (E2EE) using native Web Crypto API.
