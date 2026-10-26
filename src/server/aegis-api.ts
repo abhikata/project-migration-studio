@@ -1,8 +1,6 @@
 // @ts-nocheck
 // Ported from the original Express server. Routes are registered on a tiny
 // express-compatible shim and dispatched from src/routes/api/$.ts.
-import { GoogleGenAI } from '@google/genai';
-
 type Handler = (req: any, res: any) => any;
 const routes = new Map<string, Handler>();
 const app = {
@@ -13,13 +11,79 @@ type Request = any;
 type Response = any;
 
 let apiKey = '';
-let ai: GoogleGenAI | null = null;
-function initAi() {
-  const key = process.env.GEMINI_API_KEY || '';
-  if (key !== apiKey) {
-    apiKey = key;
-    ai = key ? new GoogleGenAI({ apiKey: key }) : null;
+let ai: any = null;
+
+// Lovable AI Gateway adapter exposing the subset of the old Gemini SDK surface
+// (ai.models.generateContent -> { text }) so the ported handlers stay unchanged.
+const AI_MODEL = 'openai/gpt-6-astra';
+function toInput(contents: any) {
+  if (typeof contents === 'string') return [{ role: 'user', content: [{ type: 'input_text', text: contents }] }];
+  if (Array.isArray(contents)) {
+    return contents.map((c: any) => {
+      const role = c.role === 'model' ? 'assistant' : 'user';
+      const text = (c.parts || []).map((p: any) => p.text || '').join('\n');
+      return { role, content: [{ type: role === 'assistant' ? 'output_text' : 'input_text', text }] };
+    });
   }
+  const parts = (contents?.parts || []).map((p: any) =>
+    p.inlineData
+      ? { type: 'input_image', image_url: `data:${p.inlineData.mimeType};base64,${p.inlineData.data}` }
+      : { type: 'input_text', text: p.text || '' },
+  );
+  return [{ role: 'user', content: parts }];
+}
+async function generateContent({ contents, config }: any) {
+  const body: any = {
+    model: AI_MODEL,
+    input: toInput(contents),
+    stream: true,
+    store: false,
+    reasoning: { effort: 'low' },
+  };
+  if (config?.systemInstruction) body.instructions = config.systemInstruction;
+  if (config?.responseMimeType === 'application/json') {
+    body.text = { format: { type: 'json_object' } };
+    if (!/json/i.test(JSON.stringify(body.input))) body.instructions = (body.instructions || '') + ' Respond in JSON.';
+  }
+  const r = await fetch('https://ai.gateway.lovable.dev/v1/responses', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+      'X-Lovable-AIG-SDK': 'fetch',
+    },
+    body: JSON.stringify(body),
+  });
+  if (!r.ok || !r.body) throw new Error(`AI gateway ${r.status}: ${(await r.text()).slice(0, 300)}`);
+  const reader = r.body.getReader();
+  const dec = new TextDecoder();
+  let buf = '';
+  let text = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buf += dec.decode(value, { stream: true });
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim();
+      buf = buf.slice(i + 1);
+      if (!line.startsWith('data:')) continue;
+      const d = line.slice(5).trim();
+      if (!d || d === '[DONE]') continue;
+      try {
+        const ev = JSON.parse(d);
+        if (ev.type === 'response.output_text.delta') text += ev.delta;
+        if (ev.type === 'response.failed' || ev.type === 'error') throw new Error('AI generation failed');
+      } catch (e: any) {
+        if (e.message === 'AI generation failed') throw e;
+      }
+    }
+  }
+  return { text };
+}
+function initAi() {
+  apiKey = process.env.LOVABLE_API_KEY || '';
+  ai = apiKey ? { models: { generateContent } } : null;
 }
 
 export async function dispatch(request: Request): Promise<globalThis.Response> {

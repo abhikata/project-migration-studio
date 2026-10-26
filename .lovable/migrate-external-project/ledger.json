@@ -1,7 +1,7 @@
 [
  {"capability":"frontend code","source":"src/App.tsx + components","outcome":"migrate","status":"verified","next_action":"none"},
  {"capability":"api routes (/api/ai/*, biomarkers, adaptive-buffer, health)","source":"server.ts express","outcome":"migrate to server route src/routes/api/$.ts","status":"verified","next_action":"none"},
- {"capability":"Gemini AI provider","source":"@google/genai GEMINI_API_KEY","outcome":"preserve","status":"pending","next_action":"user adds GEMINI_API_KEY; built-in fallback answers until then"},
+ {"capability":"AI provider","source":"Gemini","outcome":"replaced with Lovable AI (user choice)","status":"verified","next_action":"none"},
  {"capability":"codebase export endpoints","source":"/api/export/*","outcome":"retired (filesystem-only, migration helper)","status":"accepted","next_action":"none"},
  {"capability":"database/auth/records","source":"none (browser storage only)","outcome":"not applicable","status":"verified","next_action":"none"}
 ]
