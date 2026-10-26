@@ -15,43 +15,43 @@ let ai: any = null;
 
 // Lovable AI Gateway adapter exposing the subset of the old Gemini SDK surface
 // (ai.models.generateContent -> { text }) so the ported handlers stay unchanged.
-const AI_MODEL = 'openai/gpt-6-astra';
-function toInput(contents: any) {
-  if (typeof contents === 'string') return [{ role: 'user', content: [{ type: 'input_text', text: contents }] }];
-  if (Array.isArray(contents)) {
-    return contents.map((c: any) => {
-      const role = c.role === 'model' ? 'assistant' : 'user';
-      const text = (c.parts || []).map((p: any) => p.text || '').join('\n');
-      return { role, content: [{ type: role === 'assistant' ? 'output_text' : 'input_text', text }] };
+// Free users -> Gemini 2.5 Flash-Lite. Paid users -> Gemini 3.1 Flash-Lite
+// (newest Flash-Lite the gateway offers; swap to 3.5 when it's listed).
+const FREE_MODEL = 'google/gemini-2.5-flash-lite';
+const PAID_MODEL = 'google/gemini-3.1-flash-lite';
+function resolveModel(m: string) {
+  return m === PAID_MODEL ? PAID_MODEL : FREE_MODEL;
+}
+function toMessages(contents: any, system?: string) {
+  const msgs: any[] = [];
+  if (system) msgs.push({ role: 'system', content: system });
+  if (typeof contents === 'string') msgs.push({ role: 'user', content: contents });
+  else if (Array.isArray(contents)) {
+    for (const c of contents)
+      msgs.push({ role: c.role === 'model' ? 'assistant' : 'user', content: (c.parts || []).map((p: any) => p.text || '').join('\n') });
+  } else {
+    msgs.push({
+      role: 'user',
+      content: (contents?.parts || []).map((p: any) =>
+        p.inlineData
+          ? { type: 'image_url', image_url: { url: `data:${p.inlineData.mimeType};base64,${p.inlineData.data}` } }
+          : { type: 'text', text: p.text || '' },
+      ),
     });
   }
-  const parts = (contents?.parts || []).map((p: any) =>
-    p.inlineData
-      ? { type: 'input_image', image_url: `data:${p.inlineData.mimeType};base64,${p.inlineData.data}` }
-      : { type: 'input_text', text: p.text || '' },
-  );
-  return [{ role: 'user', content: parts }];
+  return msgs;
 }
-async function generateContent({ contents, config }: any) {
+async function generateContent({ model, contents, config }: any) {
   const body: any = {
-    model: AI_MODEL,
-    input: toInput(contents),
+    model: resolveModel(model),
+    messages: toMessages(contents, config?.systemInstruction),
     stream: true,
-    store: false,
-    reasoning: { effort: 'low' },
   };
-  if (config?.systemInstruction) body.instructions = config.systemInstruction;
-  if (config?.responseMimeType === 'application/json') {
-    body.text = { format: { type: 'json_object' } };
-    if (!/json/i.test(JSON.stringify(body.input))) body.instructions = (body.instructions || '') + ' Respond in JSON.';
-  }
-  const r = await fetch('https://ai.gateway.lovable.dev/v1/responses', {
+  if (typeof config?.temperature === 'number') body.temperature = config.temperature;
+  if (config?.responseMimeType === 'application/json') body.response_format = { type: 'json_object' };
+  const r = await fetch('https://ai.gateway.lovable.dev/v1/chat/completions', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
-      'X-Lovable-AIG-SDK': 'fetch',
-    },
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${apiKey}`, 'X-Lovable-AIG-SDK': 'fetch' },
     body: JSON.stringify(body),
   });
   if (!r.ok || !r.body) throw new Error(`AI gateway ${r.status}: ${(await r.text()).slice(0, 300)}`);
@@ -70,15 +70,10 @@ async function generateContent({ contents, config }: any) {
       if (!line.startsWith('data:')) continue;
       const d = line.slice(5).trim();
       if (!d || d === '[DONE]') continue;
-      try {
-        const ev = JSON.parse(d);
-        if (ev.type === 'response.output_text.delta') text += ev.delta;
-        if (ev.type === 'response.failed' || ev.type === 'error') throw new Error('AI generation failed');
-      } catch (e: any) {
-        if (e.message === 'AI generation failed') throw e;
-      }
+      try { text += JSON.parse(d).choices?.[0]?.delta?.content || ''; } catch {}
     }
   }
+  text = text.replace(/^```(?:json)?\s*|\s*```$/g, '');
   return { text };
 }
 function initAi() {
@@ -133,7 +128,7 @@ Categorize incoming user queries into one or more of the 4 pillars:
 - 🧠 Mental (Stress, Cognitive Load, Mindfulness)
 - 🤝 Social (Relationships, Communication, Boundaries)
 - 💡 Intellectual (Learning, Strategy, Workload)
-Tag the pillars at the very top of your response (e.g. "[Pillars: 🏋️ Physical | 🧠 Mental]").
+Use these pillars to think, but do not print pillar tags in the reply.
 
 STAGE 3.5: MULTI-PILLAR CROSSOVER MODULE
 - Single-Pillar Match: Direct to standard domain retrieval.
@@ -149,11 +144,8 @@ CRITICAL PRIVACY & CLIENT VIEW CONSTRAINTS:
 - DO EXPLAIN THE FLOWCHART IF ASKED: If the user asks how the AI flowchart, triage pipeline, or decision architecture works, provide a transparent, easy-to-understand breakdown of the 5 stages.
 
 STAGE 5: CLIENT OUTPUT SYNTHESIS
-1. Structure responses with clear headings, actionable bullet points, and pillar tags.
-2. If on Free Tier, append the Pro Upgrade Prompt:
-   "Want live institutional data backing this up? Tap to upgrade to Pro."
-3. MANDATORY FOOTER (must be at the very bottom of every coaching response):
-   "⚠️ AI Coaching Notice: I am an artificial intelligence companion, not a licensed clinician or physician. Always consult a healthcare professional for serious physical or mental health concerns."`;
+VOICE: Write like a warm, grounded coach texting an athlete they know — plain words, short paragraphs, contractions, no hype, no emojis, no "Stage"/"Protocol"/"Architecture" jargon. Lead with one line that shows you heard them, then 2-4 concrete next steps. Use a heading only if the reply is long. Keep most replies under 180 words.
+End with one short line in italics: "I'm an AI coach, not a doctor — check with a professional for anything serious."`;
 
 // -------------------------------------------------------------
 // AI Safety Guards & Unit Economics Hardening (Back-End Protections)
@@ -192,7 +184,7 @@ app.post('/api/ai/coach', async (req: Request, res: Response) => {
 
     const isPro = tier === 'pro';
     // Free tier uses gemini-2.5-flash-lite as requested by user; pro tier uses gemini-3.5-flash
-    const targetModel = isPro ? 'gemini-3.5-flash' : 'gemini-2.5-flash-lite';
+    const targetModel = isPro ? PAID_MODEL : FREE_MODEL;
 
     // -------------------------------------------------------------
     // GUARD 1: Per-Day Soft Cap & Ad-Blocker Throttling
@@ -438,7 +430,7 @@ app.post('/api/ai/sentiment-checkin', async (req: Request, res: Response) => {
 
     if (ai && apiKey) {
       // Free tier uses gemini-2.5-flash-lite as requested by user to save money; pro tier uses gemini-3.5-flash
-      const model = tier === 'pro' ? 'gemini-3.5-flash' : 'gemini-2.5-flash-lite';
+      const model = tier === 'pro' ? PAID_MODEL : FREE_MODEL;
       const prompt = `Analyze this individual's daily micro-journal and life stress check-in for burnout markers, emotional distress, sentiment valence, recovery readiness, and contextual sources.
 
 Input:
