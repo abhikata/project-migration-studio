@@ -378,7 +378,6 @@ function DashboardContent() {
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         onToggleTier={handleToggleTier}
-        onOpenEconomics={() => setIsEconomicsOpen(true)}
         onOpenResearcherPortal={() => setIsResearcherPortalOpen(true)}
         onOpenSmartAlarm={() => setIsSmartAlarmOpen(true)}
         onOpenAiFlowchart={() => setIsAiFlowchartOpen(true)}
@@ -387,7 +386,6 @@ function DashboardContent() {
         onOpenWearableDocs={() => setIsWearableDocsOpen(true)}
         onOpenSourcesModal={() => setIsSourcesModalOpen(true)}
         onOpenHipaaModal={() => setIsHipaaModalOpen(true)}
-        onOpenLovableExport={() => setIsLovableModalOpen(true)}
         isClientMode={isClientMode}
         onToggleClientMode={(val) => setIsClientMode(val)}
         latestPrs={latestPrs}
@@ -589,13 +587,11 @@ function DashboardContent() {
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className={`font-serif font-medium ${isDark ? 'text-[#EAECEE]' : 'text-[#1A2129]'}`}>
-              {isClientMode ? 'Aegis Life Companion' : 'Aegis Athlete AI'}
+              Aegis
             </span>
             <span className="opacity-40">·</span>
             <span className="opacity-80">
-              {isClientMode
-                ? 'Work, Life & Personal Burnout Prevention · Quiet Lifestyle Architecture'
-                : 'Lifestyle & Athletic Equilibrium · Editorial Baseline'}
+Built by a student-athlete, for student-athletes.
             </span>
           </div>
 
@@ -608,7 +604,7 @@ function DashboardContent() {
                     isDark ? 'hover:text-[#61876E]' : 'hover:text-[#3C6255]'
                   }`}
                 >
-                  <span>BSMD Research Study Consent & Portal</span>
+                  <span>Research study</span>
                   {athlete.researchConsentGiven && (
                     <span
                       className={`text-[10px] px-1.5 py-0.5 rounded-[4px] border ${
@@ -617,41 +613,9 @@ function DashboardContent() {
                           : 'bg-[#EBF1EE] text-[#3C6255] border-[#DCE5E0]'
                       }`}
                     >
-                      Consent Opted In
+                      Joined
                     </span>
                   )}
-                </button>
-                <span className="opacity-40">·</span>
-                <button
-                  onClick={() => setIsEconomicsOpen(true)}
-                  className={`transition cursor-pointer ${isDark ? 'hover:text-[#61876E]' : 'hover:text-[#3C6255]'}`}
-                >
-                  Unit Economics
-                </button>
-                <span className="opacity-40">·</span>
-                <button
-                  onClick={() => setIsAiFlowchartOpen(true)}
-                  className={`transition cursor-pointer ${isDark ? 'hover:text-[#61876E]' : 'hover:text-[#3C6255]'}`}
-                >
-                  AI Data Flow & Sources
-                </button>
-                <span className="opacity-40">·</span>
-                <button
-                  onClick={() => setIsHipaaModalOpen(true)}
-                  className={`transition flex items-center gap-1 cursor-pointer font-medium ${
-                    isDark ? 'text-[#749C82] hover:text-[#9ECBB0]' : 'text-[#3C6255] hover:text-[#28443B]'
-                  }`}
-                  title="HIPAA Guidelines & Supabase Certification Center"
-                >
-                  <span>HIPAA & Supabase</span>
-                </button>
-                <span className="opacity-40">·</span>
-                <button
-                  onClick={() => setIsLovableModalOpen(true)}
-                  className="transition flex items-center gap-1 cursor-pointer font-medium text-[#9333EA] dark:text-[#D8B4FE] hover:opacity-100"
-                  title="Export & Work in Lovable.dev"
-                >
-                  <span>Export to Lovable</span>
                 </button>
                 <span className="opacity-40">·</span>
               </>
@@ -660,7 +624,7 @@ function DashboardContent() {
               onClick={() => setIsCrisisModalOpen(true)}
               className="text-[#E57373] hover:underline transition flex items-center gap-1 font-medium cursor-pointer"
             >
-              <span>988 Lifeline Support (Free & 24/7)</span>
+              <span>In crisis? Call or text 988</span>
             </button>
           </div>
         </div>

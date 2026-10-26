@@ -98,7 +98,7 @@ export const Header: React.FC<HeaderProps> = ({
                 </span>
               </div>
               <p className="text-xs font-sans opacity-60 hidden md:block">
-                Burnout Prevention & Daily Balance · Work & Life Health
+                Train hard, rest smart.
               </p>
             </div>
           </div>
@@ -113,7 +113,7 @@ export const Header: React.FC<HeaderProps> = ({
             <NotificationDropdown onNavigateTab={setActiveTab} />
 
             {/* Wearable APIs & Privacy Specs Guide */}
-            {onOpenWearableDocs && (
+            {!isClientMode && onOpenWearableDocs && (
               <button
                 onClick={onOpenWearableDocs}
                 className={`hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-sans font-medium border transition cursor-pointer ${
@@ -124,7 +124,7 @@ export const Header: React.FC<HeaderProps> = ({
                 title="Wearable APIs, Client-Side Encryption & Research Security Specs"
               >
                 <Cpu className={`w-3.5 h-3.5 ${isDark ? 'text-[#61876E]' : 'text-[#3C6255]'}`} />
-                <span>Security & Specs</span>
+                <span>Data & privacy</span>
               </button>
             )}
 
@@ -140,7 +140,7 @@ export const Header: React.FC<HeaderProps> = ({
                 title="Scientific Sources, OpenStax Anatomy 2e & .gov Clinical Database"
               >
                 <BookOpen className={`w-3.5 h-3.5 ${isDark ? 'text-[#61876E]' : 'text-[#3C6255]'}`} />
-                <span className="hidden sm:inline">Sources & OpenStax</span>
+                <span className="hidden sm:inline">Sources</span>
               </button>
             )}
 
@@ -156,58 +156,7 @@ export const Header: React.FC<HeaderProps> = ({
                 title="988 Caring Lifeline & Compassionate Support"
               >
                 <Heart className="w-3.5 h-3.5 fill-current opacity-70" />
-                <span className="hidden sm:inline">988 Lifeline</span>
-              </button>
-            )}
-
-            {/* Unit Economics & 70%+ Profit Margin Audit */}
-            {onOpenEconomics && (
-              <button
-                onClick={onOpenEconomics}
-                className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[10px] text-xs font-sans font-medium border transition cursor-pointer ${
-                  isDark
-                    ? 'bg-[#1F2429] border-[#2B323A] text-slate-300 hover:border-[#61876E]'
-                    : 'bg-white border-[#EFECE6] text-slate-700 hover:border-[#3C6255] shadow-xs'
-                }`}
-                title="Unit Economics, Cost-per-Person & 70%+ Profit Margin Audit"
-              >
-                <DollarSign className={`w-3.5 h-3.5 ${isDark ? 'text-[#61876E]' : 'text-[#3C6255]'}`} />
-                <span className="hidden xl:inline">Economics (70%+ Margin)</span>
-                <span className="xl:hidden hidden sm:inline">Economics</span>
-              </button>
-            )}
-
-            {/* HIPAA Guidelines & Supabase Certification Center */}
-            {onOpenHipaaModal && (
-              <button
-                onClick={onOpenHipaaModal}
-                className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[10px] text-xs font-sans font-medium border transition cursor-pointer ${
-                  isDark
-                    ? 'bg-[#1C2620] border-[#284232] text-[#749C82] hover:bg-[#223329]'
-                    : 'bg-[#F2F8F4] border-[#CDE3D5] text-[#3C6255] hover:bg-[#E5F2E9] shadow-xs'
-                }`}
-                title="HIPAA Guidelines, Supabase Certification, and Zero-Knowledge Encryption"
-              >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">HIPAA & Supabase</span>
-                <span className="sm:hidden inline">HIPAA</span>
-              </button>
-            )}
-
-            {/* Export / Share to Lovable.dev */}
-            {onOpenLovableExport && (
-              <button
-                onClick={onOpenLovableExport}
-                className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-[10px] text-xs font-sans font-medium border transition cursor-pointer ${
-                  isDark
-                    ? 'bg-[#2B2338] border-[#3F3152] text-[#D8B4FE] hover:bg-[#362B47]'
-                    : 'bg-[#FAF5FF] border-[#E9D5FF] text-[#9333EA] hover:bg-[#F3E8FF] shadow-xs'
-                }`}
-                title="Share & Export this app to Lovable.dev (ZIP download & GitHub sync)"
-              >
-                <Share2 className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Export to Lovable</span>
-                <span className="sm:hidden inline">Lovable</span>
+                <span className="hidden sm:inline">Need to talk?</span>
               </button>
             )}
 
@@ -222,7 +171,7 @@ export const Header: React.FC<HeaderProps> = ({
               title="Toggle between Client View and Research/Admin Architecture"
             >
               <Shield className="w-3.5 h-3.5 opacity-70" />
-              <span>{isClientMode ? 'Client Mode' : 'Admin Mode'}</span>
+              <span>{isClientMode ? 'Research view' : 'Back to app'}</span>
             </button>
 
             {/* Pro / Free Tier Toggle */}
@@ -265,7 +214,7 @@ export const Header: React.FC<HeaderProps> = ({
                 : 'opacity-65 hover:opacity-100'
             }`}
           >
-            Daily Check-in
+            Check-in
           </button>
 
           <button
@@ -279,7 +228,7 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             <Moon className="w-3.5 h-3.5 opacity-70" />
-            <span>Sleep & Rest</span>
+            <span>Sleep</span>
           </button>
 
           <button
@@ -293,7 +242,7 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             <CheckSquare className="w-3.5 h-3.5 opacity-70" />
-            <span>Daily Habits</span>
+            <span>Habits</span>
           </button>
 
           <button
@@ -307,7 +256,7 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             <Clock className="w-3.5 h-3.5 opacity-70" />
-            <span>Daily Schedule</span>
+            <span>Schedule</span>
           </button>
 
           <button
@@ -321,7 +270,7 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             <Dumbbell className="w-3.5 h-3.5 opacity-70" />
-            <span>Workout & Body</span>
+            <span>Training</span>
           </button>
 
           <button
@@ -335,7 +284,7 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             <Utensils className="w-3.5 h-3.5 opacity-70" />
-            <span>Meals & Food</span>
+            <span>Food</span>
           </button>
 
           <button
@@ -372,34 +321,24 @@ export const Header: React.FC<HeaderProps> = ({
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] opacity-60 hover:opacity-100 transition whitespace-nowrap cursor-pointer font-medium ml-auto"
             >
               <Database className="w-3.5 h-3.5 opacity-70" />
-              <span>IRB Research Data</span>
+              <span>Study data</span>
             </button>
           )}
 
-          {onOpenHipaaModal && (
+          {!isClientMode && onOpenHipaaModal && (
             <button
               onClick={onOpenHipaaModal}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] transition whitespace-nowrap cursor-pointer font-medium ${
-                !isClientMode ? '' : 'ml-auto'
+                ''
               } opacity-75 hover:opacity-100`}
               title="HIPAA Security & Privacy Guidelines, Supabase Certification, and Zero-Knowledge Encryption"
             >
               <ShieldCheck className={`w-3.5 h-3.5 ${isDark ? 'text-[#749C82]' : 'text-[#3C6255]'}`} />
-              <span>HIPAA & Supabase</span>
+              <span>Privacy & HIPAA</span>
             </button>
           )}
 
-          {onOpenLovableExport && (
-            <button
-              onClick={onOpenLovableExport}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] transition whitespace-nowrap cursor-pointer font-medium text-[#9333EA] dark:text-[#D8B4FE] opacity-80 hover:opacity-100"
-              title="Export & Work in Lovable.dev"
-            >
-              <Share2 className="w-3.5 h-3.5" />
-              <span>Export to Lovable</span>
-            </button>
-          )}
-        </nav>
+                  </nav>
       </div>
     </header>
   );
