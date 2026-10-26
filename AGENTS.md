@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- The Aegis app UI lives in src/aegis (ported SPA, rendered client-only from src/routes/index.tsx) and its API is one catch-all server route src/routes/api/$.ts dispatching to src/server/aegis-api.ts — keeps original /api/* paths so client fetch calls stay unchanged.
