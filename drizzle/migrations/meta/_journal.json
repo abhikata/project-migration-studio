@@ -8,6 +8,13 @@
       "when": 1793057270615,
       "tag": "0000_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1793245628465,
+      "tag": "0001_research_subjects_and_export_access",
+      "breakpoints": true
     }
   ]
 }

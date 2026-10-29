@@ -32,6 +32,54 @@ export type Database = {
         }
         Relationships: []
       }
+      research_export_audit: {
+        Row: {
+          exported_at: string
+          id: string
+          record_count: number
+          researcher_id: string
+          subject_count: number
+        }
+        Insert: {
+          exported_at?: string
+          id?: string
+          record_count: number
+          researcher_id: string
+          subject_count: number
+        }
+        Update: {
+          exported_at?: string
+          id?: string
+          record_count?: number
+          researcher_id?: string
+          subject_count?: number
+        }
+        Relationships: []
+      }
+      research_subjects: {
+        Row: {
+          consent_version: string
+          enrolled_at: string
+          subject_id: string
+          user_id: string
+          withdrawn_at: string | null
+        }
+        Insert: {
+          consent_version?: string
+          enrolled_at?: string
+          subject_id?: string
+          user_id: string
+          withdrawn_at?: string | null
+        }
+        Update: {
+          consent_version?: string
+          enrolled_at?: string
+          subject_id?: string
+          user_id?: string
+          withdrawn_at?: string | null
+        }
+        Relationships: []
+      }
       user_data: {
         Row: {
           data: Json
@@ -49,6 +97,24 @@ export type Database = {
           data?: Json
           kind?: string
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          role: string
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: string
           user_id?: string
         }
         Relationships: []
