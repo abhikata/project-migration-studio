@@ -63,21 +63,27 @@ import { NotificationToast } from './components/NotificationToast';
 import { NotificationProvider } from './context/NotificationContext';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { AlarmClock } from 'lucide-react';
+import { AccountGate } from './cloud/AccountGate';
+import { CloudUserContext, useAccountState } from './cloud/useCloudState';
+import { AccountTools } from './cloud/AccountTools';
+import { calculateBalanceScore, SCORE_VERSION } from './cloud/recoveryScore';
+import { Button } from '@/components/ui/button';
 
-function DashboardContent() {
+function DashboardContent({ user }) {
   const { isDark } = useTheme();
-  const [athlete, setAthlete] = useState<AthleteProfile>(initialAthlete);
-  const [checkIns, setCheckIns] = useState<DailyCheckIn[]>(historicalCheckIns);
-  const [tasks, setTasks] = useState<TaskItem[]>(initialTasks);
-  const [habits, setHabits] = useState<HabitItem[]>(initialHabits);
-  const [critique, setCritique] = useState<DailyCritique>(initialCritique);
-  const [muscles, setMuscles] = useState<Record<MuscleId, MuscleGroupInfo>>(initialMuscles);
-  const [foodLogs, setFoodLogs] = useState<FoodLogItem[]>(initialFoodLogs);
-  const [nutritionTarget, setNutritionTarget] = useState<DailyNutritionTarget>(initialNutritionTarget);
-  const [biomarkers, setBiomarkers] = useState<BiomarkerData>(initialBiomarkers);
-  const [adaptiveBufferAlert, setAdaptiveBufferAlert] = useState<AdaptiveBufferAlert>(initialAdaptiveBufferAlert);
-  const [calendarEvents, setCalendarEvents] = useState<CalendarEvent[]>(initialCalendarEvents);
+  const [athlete, setAthlete] = useAccountState<AthleteProfile>('athlete', {...initialAthlete, id: user.id, name: '', email: '', tier: 'free', dailyMessagesUsed: 0, researchConsentGiven: false});
+  const [checkIns, setCheckIns, checkInsLoaded] = useAccountState<DailyCheckIn[]>('checkIns', []);
+  const [tasks, setTasks, tasksLoaded] = useAccountState<TaskItem[]>('tasks', []);
+  const [habits, setHabits, habitsLoaded] = useAccountState<HabitItem[]>('habits', []);
+  const [critique, setCritique] = useAccountState<DailyCritique>('critique', {...initialCritique, score: 0, headline: 'No review yet', verdict: '', strengths: [], vulnerabilities: [], priorityFix: ''});
+  const [muscles, setMuscles] = useAccountState<Record<MuscleId, MuscleGroupInfo>>('muscles', Object.fromEntries(Object.entries(initialMuscles).map(([id,m])=>[id,{...m,sorenessLevel:0,status:'fresh',lastWorkedDate:''}])));
+  const [foodLogs, setFoodLogs, foodLogsLoaded] = useAccountState<FoodLogItem[]>('foodLogs', []);
+  const [nutritionTarget, setNutritionTarget] = useAccountState<DailyNutritionTarget>('nutritionTarget', initialNutritionTarget);
+  const [biomarkers, setBiomarkers] = useAccountState<BiomarkerData>('biomarkers', {...initialBiomarkers, steps:0, restingHeartRate:0, sleepHours:0, sleepEfficiency:0, hrvMs:0, batteryLevel:0, lastSyncTime:'No check-in yet', sourceDevice:'Manual entries'});
+  const [adaptiveBufferAlert, setAdaptiveBufferAlert] = useAccountState<AdaptiveBufferAlert>('adaptiveBufferAlert', {...initialAdaptiveBufferAlert,isApproved:true});
+  const [calendarEvents, setCalendarEvents, calendarEventsLoaded] = useAccountState<CalendarEvent[]>('calendarEvents', []);
 
+  const [researchAllowed, setResearchAllowed] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('checkin');
   const [isEconomicsOpen, setIsEconomicsOpen] = useState<boolean>(false);
   const [isResearcherPortalOpen, setIsResearcherPortalOpen] = useState<boolean>(false);
@@ -121,7 +127,7 @@ function DashboardContent() {
 
   // Latest PRS score
   const latestCheckIn = checkIns[checkIns.length - 1];
-  const latestPrs = latestCheckIn ? latestCheckIn.prs : 7.2;
+  const latestPrs = latestCheckIn ? latestCheckIn.prs : 0;
 
   // Handle tier switch
   const handleToggleTier = (newTier: UserTier) => {
@@ -161,33 +167,11 @@ function DashboardContent() {
 
   // Handle updating sleep hours & restorative quality (recalculates Laurent et al. PRS and body battery)
   const handleUpdateSleep = (hours: number, quality: number) => {
-    // 1. Laurent et al. (2011) Perceived Recovery Status (PRS) algorithm
-    // Sleep duration factor (7.5h - 8.5h is optimal score 10/10)
-    const sleepDurationScore = Math.max(1, Math.min(10, (hours / 8.0) * 10));
-    const combinedSleepFactor = sleepDurationScore * 0.5 + quality * 0.5;
-
     const prevCheckIn = checkIns[checkIns.length - 1];
-    const cognitive = prevCheckIn ? prevCheckIn.academicStress : 4;
-    const soreness = prevCheckIn ? prevCheckIn.muscleSoreness : 3;
-    const mood = prevCheckIn ? prevCheckIn.moodRating : 7;
-    const boundary = 7;
-
-    const mentalFactor = 11 - cognitive;
-    const physicalFactor = 11 - soreness;
-    const boundaryFactor = boundary * 0.6 + mood * 0.4;
-
-    const newPrs = Number(
-      Math.max(
-        1.0,
-        Math.min(
-          10.0,
-          combinedSleepFactor * 0.35 +
-            mentalFactor * 0.25 +
-            physicalFactor * 0.20 +
-            boundaryFactor * 0.20
-        )
-      ).toFixed(1)
-    );
+    const cognitive = prevCheckIn?.academicStress ?? 4;
+    const soreness = prevCheckIn?.muscleSoreness ?? 3;
+    const mood = prevCheckIn?.moodRating ?? 7;
+    const newPrs = calculateBalanceScore({sleepHours:hours,sleepQuality:quality,academicStress:cognitive,muscleSoreness:soreness,moodRating:mood,boundaryIntegrity:prevCheckIn?.boundaryIntegrity ?? 7});
 
     // 2. Body battery recalculation from restorative sleep
     const newBattery = Math.round(
@@ -205,13 +189,15 @@ function DashboardContent() {
     setCheckIns((prev) => {
       const todayStr = new Date().toISOString().split('T')[0];
       const lastIndex = prev.length - 1;
-      if (lastIndex >= 0) {
+      if (lastIndex >= 0 && prev[lastIndex].date === todayStr) {
         const updatedList = [...prev];
         updatedList[lastIndex] = {
           ...updatedList[lastIndex],
           sleepHours: hours,
           sleepQuality: quality,
           prs: newPrs,
+          scoreVersion: SCORE_VERSION,
+          boundaryIntegrity: prevCheckIn?.boundaryIntegrity ?? 7,
         };
         return updatedList;
       }
@@ -220,6 +206,8 @@ function DashboardContent() {
           id: 'chk-' + Date.now(),
           date: todayStr,
           prs: newPrs,
+          scoreVersion: SCORE_VERSION,
+          boundaryIntegrity: prevCheckIn?.boundaryIntegrity ?? 7,
           sleepHours: hours,
           sleepQuality: quality,
           academicStress: cognitive,
@@ -336,7 +324,7 @@ function DashboardContent() {
     // Add calendar event
     const newCalEvent: CalendarEvent = {
       id: 'cal-work-' + Date.now(),
-      date: '2026-10-05',
+      date: new Date().toISOString().slice(0,10),
       title: `${muscle.commonName} Session`,
       category: 'workout',
       time: '17:00',
@@ -364,6 +352,8 @@ function DashboardContent() {
     }));
   };
 
+  if (!checkInsLoaded || !tasksLoaded || !habitsLoaded || !foodLogsLoaded || !calendarEventsLoaded) return <div className="p-8 bg-background text-foreground">Loading your saved logs…</div>;
+
   return (
     <div
       className={`min-h-screen transition-colors duration-200 flex flex-col font-sans ${
@@ -372,6 +362,7 @@ function DashboardContent() {
           : 'bg-[#FBF9F6] text-[#1A2129] selection:bg-[#3C6255]/20 selection:text-[#28443B]'
       }`}
     >
+      <AccountTools userId={user.id} onResearch={()=>setIsResearcherPortalOpen(true)} onAccess={setResearchAllowed}/>
       {/* Top Header */}
       <Header
         athlete={athlete}
@@ -387,7 +378,8 @@ function DashboardContent() {
         onOpenSourcesModal={() => setIsSourcesModalOpen(true)}
         onOpenHipaaModal={() => setIsHipaaModalOpen(true)}
         isClientMode={isClientMode}
-        onToggleClientMode={(val) => setIsClientMode(val)}
+        onToggleClientMode={(val) => researchAllowed && setIsClientMode(val)}
+        researchAllowed={researchAllowed}
         latestPrs={latestPrs}
         batteryLevel={biomarkers.batteryLevel}
       />
@@ -514,6 +506,7 @@ function DashboardContent() {
 
             {activeTab === 'schedule' && (
               <div className="space-y-6">
+                <p className="text-sm text-muted-foreground">Google Calendar is not connected. Tasks are saved to your Aegis account.</p>
                 <ScheduleView
                   tasks={tasks}
                   prs={latestPrs}
@@ -522,15 +515,14 @@ function DashboardContent() {
               </div>
             )}
 
-            {activeTab === 'calendar' && (
-              <CalendarView
-                events={calendarEvents}
-                onAddEvent={handleAddCalendarEvent}
-              />
-            )}
+            {activeTab === 'calendar' && (<>
+              <p className="mb-4 text-sm text-muted-foreground">Google Calendar is not connected. Workspace Calendar setup is still needed.</p>
+              <CalendarView events={calendarEvents} onAddEvent={handleAddCalendarEvent}/>
+            </>)}
 
             {activeTab === 'reports' && (
               <ReportsView
+                researchAllowed={researchAllowed}
                 checkIns={checkIns}
                 critique={critique}
                 habits={habits}
@@ -648,7 +640,7 @@ Built by a student-athlete, for student-athletes.
         isOpen={isClientExportOpen}
         onClose={() => setIsClientExportOpen(false)}
         isClientMode={isClientMode}
-        onToggleClientMode={(val) => setIsClientMode(val)}
+        onToggleClientMode={(val) => researchAllowed && setIsClientMode(val)}
       />
 
       {/* Standalone Stanford Physiological Sigh Breathwork Modal */}
@@ -658,7 +650,7 @@ Built by a student-athlete, for student-athletes.
       />
 
       {/* Researcher Portal Modal for BSMD Data Analysis & Export */}
-      <ResearcherPortalModal
+      {researchAllowed && <ResearcherPortalModal
         isOpen={isResearcherPortalOpen}
         onClose={() => setIsResearcherPortalOpen(false)}
         checkIns={checkIns}
@@ -668,7 +660,7 @@ Built by a student-athlete, for student-athletes.
         }
         onOpenWearableDocs={() => setIsWearableDocsOpen(true)}
         onOpenHipaaModal={() => setIsHipaaModalOpen(true)}
-      />
+      />}
 
       {/* Smart Alarm & 90-Minute Sleep Cycle Modal */}
       <SmartAlarmModal
@@ -734,7 +726,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <NotificationProvider>
-        <DashboardContent />
+        <AccountGate>{user => <CloudUserContext.Provider value={user.id}><DashboardContent key={user.id} user={user}/></CloudUserContext.Provider>}</AccountGate>
       </NotificationProvider>
     </ThemeProvider>
   );

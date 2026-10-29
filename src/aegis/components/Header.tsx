@@ -24,6 +24,7 @@ interface HeaderProps {
   onOpenWearableDocs?: () => void;
   onOpenSourcesModal?: () => void;
   isClientMode: boolean;
+  researchAllowed?: boolean;
   onToggleClientMode: (clientMode: boolean) => void;
   latestPrs: number;
   batteryLevel?: number;
@@ -42,6 +43,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenWearableDocs,
   onOpenSourcesModal,
   isClientMode,
+  researchAllowed = false,
   onToggleClientMode,
   latestPrs,
 }) => {
@@ -161,7 +163,7 @@ export const Header: React.FC<HeaderProps> = ({
             )}
 
             {/* Client View Mode Switcher */}
-            <button
+            {researchAllowed && <button
               onClick={() => onToggleClientMode(!isClientMode)}
               className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] text-xs font-sans font-medium border transition cursor-pointer ${
                 isDark
@@ -172,7 +174,7 @@ export const Header: React.FC<HeaderProps> = ({
             >
               <Shield className="w-3.5 h-3.5 opacity-70" />
               <span>{isClientMode ? 'Research view' : 'Back to app'}</span>
-            </button>
+            </button>}
 
             {/* Pro / Free Tier Toggle */}
             <button

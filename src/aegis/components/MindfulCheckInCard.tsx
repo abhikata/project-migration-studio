@@ -1,5 +1,6 @@
 // @ts-nocheck
 import React, { useState } from 'react';
+import { calculateBalanceScore, SCORE_VERSION } from '../cloud/recoveryScore';
 import { DailyCheckIn, BiomarkerData } from '../types';
 import { useTheme } from '../context/ThemeContext';
 import { Wind, Shield, Check, Sparkles, Clock, AlertCircle, ArrowUpRight, Heart, Brain, Moon, Sliders, RefreshCw } from 'lucide-react';
@@ -27,7 +28,7 @@ export const MindfulCheckInCard: React.FC<MindfulCheckInCardProps> = ({
 
   // Core 4 burnout dimensions
   const [cognitiveLoad, setCognitiveLoad] = useState<number>(latestCheckIn?.academicStress ?? 6); // 1-10 (10 = highest stress)
-  const [boundaryIntegrity, setBoundaryIntegrity] = useState<number>(7); // 1-10 (10 = firm boundaries)
+  const [boundaryIntegrity, setBoundaryIntegrity] = useState<number>(latestCheckIn?.boundaryIntegrity ?? 7); // recorded boundaries
   const [somaticTension, setSomaticTension] = useState<number>(latestCheckIn?.muscleSoreness ?? 4); // 1-10 (10 = severe tension)
   const [sleepRestoration, setSleepRestoration] = useState<number>(latestCheckIn?.sleepQuality ?? 7); // 1-10
   const [sleepHours, setSleepHours] = useState<number>(latestCheckIn?.sleepHours ?? biomarkers.sleepHours ?? 7.5);
@@ -36,7 +37,7 @@ export const MindfulCheckInCard: React.FC<MindfulCheckInCardProps> = ({
   // Micro reflection
   const [journalText, setJournalText] = useState<string>(
     latestCheckIn?.journalText ??
-      'Balancing heavy project deliverables with personal life. Mind feels somewhat scattered after long screen time.'
+      ''
   );
 
   const [isSynthesizing, setIsSynthesizing] = useState<boolean>(false);
@@ -56,56 +57,32 @@ export const MindfulCheckInCard: React.FC<MindfulCheckInCardProps> = ({
     'Nervous system demonstrates moderate latent strain. Somatic tension in shoulders suggests shallow thoracic breathing during work blocks.'
   );
 
-  // Laurent et al. (2011) Perceived Recovery Status (PRS) / Daily Balance Score (1.0 to 10.0 scale)
-  // Evaluates autonomic readiness where sleep duration and restorative quality are primary determinants (35% total weight).
-  // 1. Sleep Duration Factor (7.5 - 8.5h is optimal score 10/10; short sleep reduces score proportionally)
-  const sleepDurationScore = Math.max(1, Math.min(10, (sleepHours / 8.0) * 10));
-  // 2. Sleep Quality Factor (1 - 10 scale)
-  const sleepQualityScore = sleepRestoration;
-  // Combined Sleep Factor (50% duration + 50% subjective quality)
-  const combinedSleepFactor = sleepDurationScore * 0.5 + sleepQualityScore * 0.5;
-
-  // 3. Mental Stress / Cognitive Load (25% weight, inverted: 10 stress -> 1, 1 stress -> 10)
-  const mentalFactor = 11 - cognitiveLoad;
-
-  // 4. Somatic & Muscle Tension (20% weight, inverted: 10 soreness -> 1, 1 soreness -> 10)
-  const physicalFactor = 11 - somaticTension;
-
-  // 5. Work/Life Boundaries & Mood (20% weight)
-  const boundaryFactor = boundaryIntegrity * 0.6 + moodState * 0.4;
-
-  const rawEquilibrium = (
-    combinedSleepFactor * 0.35 +
-    mentalFactor * 0.25 +
-    physicalFactor * 0.20 +
-    boundaryFactor * 0.20
-  );
-  const equilibriumScore = Number(Math.max(1.0, Math.min(10.0, rawEquilibrium)).toFixed(1));
+  const equilibriumScore = calculateBalanceScore({sleepHours,sleepQuality:sleepRestoration,academicStress:cognitiveLoad,muscleSoreness:somaticTension,moodRating:moodState,boundaryIntegrity});
 
   const getEquilibriumDiagnosis = (score: number) => {
     if (score >= 7.8) {
       return {
-        label: 'Resilient Equilibrium',
+        label: 'Feeling steady',
         subtext: 'Optimal autonomic stability. Sustainable mental bandwidth and firm boundaries.',
         badgeBg: isDark ? 'bg-[#243028] text-[#749C82] border-[#2E3D33]' : 'bg-[#EBF1EE] text-[#3C6255] border-[#DCE5E0]',
       };
     }
     if (score >= 6.0) {
       return {
-        label: 'Functional Strain',
+        label: 'Some strain',
         subtext: 'Holding steady, but cognitive buffers are thinning. Prioritize evening mental closure.',
         badgeBg: isDark ? 'bg-[#2E2B24] text-[#C4A462] border-[#3E382A]' : 'bg-[#F9F4EB] text-[#7A6432] border-[#EFE5D0]',
       };
     }
     if (score >= 4.5) {
       return {
-        label: 'Boundary Erosion Warning',
+        label: 'Time to ease up',
         subtext: 'Cognitive demands are encroaching on restorative windows. High vulnerability to fatigue.',
         badgeBg: isDark ? 'bg-[#312524] text-[#D88D7F] border-[#422F2D]' : 'bg-[#FBF0EE] text-[#8C4638] border-[#F2DCD7]',
       };
     }
     return {
-      label: 'Critical Deload Required',
+      label: 'Rest comes first',
       subtext: 'Nervous system sympathetic overdrive. Immediate schedule decompression needed.',
       badgeBg: isDark ? 'bg-[#381F22] text-[#E57373] border-[#4A2528]' : 'bg-[#FDEDEC] text-[#9A2626] border-[#F5C6CB]',
     };
@@ -115,6 +92,7 @@ export const MindfulCheckInCard: React.FC<MindfulCheckInCardProps> = ({
 
   const handleSynthesize = async () => {
     setIsSynthesizing(true);
+    let savedPrescriptions = prescriptionList;
     try {
       const response = await fetch('/api/ai/sentiment-checkin', {
         method: 'POST',
@@ -132,7 +110,8 @@ export const MindfulCheckInCard: React.FC<MindfulCheckInCardProps> = ({
       if (response.ok) {
         const data = await response.json();
         if (data.actionablePrescriptions?.length) {
-          setPrescriptionList(data.actionablePrescriptions);
+          savedPrescriptions = data.actionablePrescriptions;
+          setPrescriptionList(savedPrescriptions);
         }
         if (data.motivationalInsight) {
           setInsightNote(data.motivationalInsight);
@@ -166,7 +145,9 @@ export const MindfulCheckInCard: React.FC<MindfulCheckInCardProps> = ({
         muscleSoreness: somaticTension,
         moodRating: moodState,
         journalText,
-        prescriptions: prescriptionList,
+        prescriptions: savedPrescriptions,
+        boundaryIntegrity,
+        scoreVersion: SCORE_VERSION,
       };
       onSaveCheckIn(checkInPayload);
     }
@@ -212,7 +193,7 @@ export const MindfulCheckInCard: React.FC<MindfulCheckInCardProps> = ({
 
           <div className="flex items-center gap-1.5 pt-0.5 text-[11px] font-sans opacity-70">
             <span className={`font-semibold ${isDark ? 'text-[#749C82]' : 'text-[#3C6255]'}`}>
-              Laurent et al. (2011) Perceived Recovery Status (PRS 1–10)
+              Aegis balance estimate · not validated PRS
             </span>
             <span>·</span>
             <span>Sleep hours and rest quality calibrate 35% of your score</span>

@@ -2,6 +2,7 @@ import { useEffect, useState, type ReactNode, type FormEvent } from "react";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
+import { Button } from '@/components/ui/button';
 
 export const TERMS_VERSION = "2026-10-research-v1";
 
@@ -72,9 +73,10 @@ function SignIn() {
           {mode === "in" ? "Sign in to pick up where you left off." : "Make an account so your check-ins are saved."}
         </p>
       </div>
-      <button type="button" onClick={google} className="w-full rounded-md border border-border py-2 text-sm font-medium hover:bg-muted">
+      <Button type="button" variant="outline" onClick={google} className="w-full">
         Continue with Google
-      </button>
+      </Button>
+      <Button type="button" variant="outline" className="w-full" onClick={async()=>{const r=await lovable.auth.signInWithOAuth('lovable',{redirect_uri:window.location.origin});if(r.error)setMsg(r.error.message);}}>Continue with Lovable</Button>
       <div className="text-xs text-center text-muted-foreground">or use email</div>
       <form onSubmit={submit} className="space-y-3">
         <input type="email" required placeholder="Email" value={email} onChange={(e) => setEmail(e.target.value)}
@@ -108,13 +110,14 @@ function Consent({ user, onDone }: { user: User; onDone: () => void }) {
       <h1 className="text-xl font-semibold">Before you start</h1>
       <div className="text-sm text-muted-foreground space-y-3">
         <p>Aegis is part of a student research study on athlete stress and recovery.</p>
-        <p>What you log here (check-ins, journal, sleep, habits, meals) is saved to your account so only you can see it. If you're in the study, your answers may be used in anonymous, grouped results. Your name and email are never shared.</p>
+        <p>Your check-ins, journal, sleep, habits and meals are saved to your account. Study sharing is a separate, optional choice inside the app. Authorized researchers can export numeric logs under subject IDs only after you opt in.</p>
+        <p>This is draft information, not an approved research consent form. Real participant enrollment needs mentor review and any required ethics approval, participant assent and documented guardian permission.</p>
         <p>You can stop at any time. If you're under 18, a parent or guardian needs to agree too.</p>
         <p>This app is not medical care. If you're in crisis, call or text 988.</p>
       </div>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} className="mt-1" />
-        <span>I've read this and agree (and if I'm under 18, my parent or guardian agrees).</span>
+        <span>I've read this and agree to account data storage. This does not enroll me in the study.</span>
       </label>
       <button disabled={!agreed} onClick={accept} className="w-full rounded-md bg-primary text-primary-foreground py-2 text-sm font-medium disabled:opacity-50">
         Continue

@@ -43,6 +43,8 @@ export interface DailyCheckIn {
   id: string;
   date: string;
   prs: number; // Perceived Recovery Score (1 - 10)
+  boundaryIntegrity?: number;
+  scoreVersion?: string;
   sleepHours: number;
   sleepQuality: number; // 1 - 10
   academicStress: number; // 1 - 10 (Work, Study & Life Stress)
