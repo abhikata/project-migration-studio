@@ -10,6 +10,7 @@ import { ResearchDashboardView } from './ResearchDashboardView';
 
 interface ReportsViewProps {
   checkIns: DailyCheckIn[];
+  researchAllowed?: boolean;
   critique: DailyCritique;
   habits: HabitItem[];
   foodLogs: FoodLogItem[];
@@ -21,6 +22,7 @@ interface ReportsViewProps {
 
 export const ReportsView: React.FC<ReportsViewProps> = ({
   checkIns,
+  researchAllowed=false,
   critique,
   habits,
   foodLogs,
@@ -52,10 +54,11 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
       const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(d);
 
       const match = checkIns.find((c) => c.date === dateStr);
-      const cycleNoise = Math.sin(i * 0.45) * 1.2;
+      if (!match) continue;
+      const cycleNoise = 0;
       const weeklyDip = (d.getDay() === 3 || d.getDay() === 4) ? -0.8 : 0.4;
-      const basePrs = match ? match.prs : Math.max(4.2, Math.min(9.4, 7.2 + cycleNoise + weeklyDip));
-      const battery = Math.round(Math.max(45, Math.min(98, basePrs * 10 + (Math.cos(i * 0.6) * 6))));
+      const basePrs = match.prs;
+      const battery = Math.round(Math.max(45, Math.min(98, basePrs * 10)));
       const sleepHours = match ? match.sleepHours : Number((6.5 + (basePrs / 10) * 1.8).toFixed(1));
 
       data.push({
@@ -74,9 +77,9 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
   }, [checkIns]);
 
   // Compute 30-day summary metrics
-  const avgPrs = (thirtyDayData.reduce((acc, d) => acc + d.prs, 0) / thirtyDayData.length).toFixed(1);
-  const avgBattery = Math.round(thirtyDayData.reduce((acc, d) => acc + d.battery, 0) / thirtyDayData.length);
-  const avgSleep = (thirtyDayData.reduce((acc, d) => acc + d.sleepHours, 0) / thirtyDayData.length).toFixed(1);
+  const avgPrs = (thirtyDayData.reduce((acc, d) => acc + d.prs, 0) / Math.max(1, thirtyDayData.length)).toFixed(1);
+  const avgBattery = Math.round(thirtyDayData.reduce((acc, d) => acc + d.battery, 0) / Math.max(1, thirtyDayData.length));
+  const avgSleep = (thirtyDayData.reduce((acc, d) => acc + d.sleepHours, 0) / Math.max(1, thirtyDayData.length)).toFixed(1);
   const healthyDays = thirtyDayData.filter((d) => d.prs >= 6.5).length;
 
   // 7-day average PRS
@@ -105,14 +108,14 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
   const usableHeight = chartHeight - paddingY * 2;
 
   const pointsPrs = thirtyDayData.map((d, idx) => {
-    const x = paddingX + (idx / (thirtyDayData.length - 1)) * usableWidth;
+    const x = paddingX + (idx / Math.max(1, thirtyDayData.length - 1)) * usableWidth;
     const normalizedY = (d.prs - 4) / (10 - 4);
     const y = chartHeight - paddingY - normalizedY * usableHeight;
     return { x, y, ...d };
   });
 
   const pointsBattery = thirtyDayData.map((d, idx) => {
-    const x = paddingX + (idx / (thirtyDayData.length - 1)) * usableWidth;
+    const x = paddingX + (idx / Math.max(1, thirtyDayData.length - 1)) * usableWidth;
     const normalizedY = (d.battery - 40) / (100 - 40);
     const y = chartHeight - paddingY - normalizedY * usableHeight;
     return { x, y, ...d };
@@ -122,13 +125,15 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
     return idx === 0 ? `M ${curr.x} ${curr.y}` : `${acc} L ${curr.x} ${curr.y}`;
   }, '');
 
-  const areaPrs = `${pathPrs} L ${pointsPrs[pointsPrs.length - 1].x} ${chartHeight - paddingY} L ${pointsPrs[0].x} ${chartHeight - paddingY} Z`;
+  const areaPrs = pointsPrs.length ? `${pathPrs} L ${pointsPrs[pointsPrs.length - 1].x} ${chartHeight - paddingY} L ${pointsPrs[0].x} ${chartHeight - paddingY} Z` : '';
 
   const pathBattery = pointsBattery.reduce((acc, curr, idx) => {
     return idx === 0 ? `M ${curr.x} ${curr.y}` : `${acc} L ${curr.x} ${curr.y}`;
   }, '');
 
   const hoveredData = activeHoverDay !== null ? thirtyDayData[activeHoverDay] : null;
+
+  if (!checkIns.length) return <div className="py-12 text-muted-foreground">No check-ins yet. Save your first check-in to start your reports.</div>;
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-200">
@@ -248,7 +253,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
           </button>
 
           <button
-            onClick={() => setActiveReportSection('research')}
+            hidden={!researchAllowed} onClick={() => setActiveReportSection('research')}
             className={`text-xs font-sans font-medium px-3.5 py-1.5 rounded-[8px] border transition cursor-pointer flex items-center gap-1.5 ${
               activeReportSection === 'research'
                 ? isDark
@@ -450,7 +455,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
                         <rect
                           x={pt.x - usableWidth / (thirtyDayData.length * 2)}
                           y={0}
-                          width={usableWidth / thirtyDayData.length}
+                          width={usableWidth / Math.max(1, thirtyDayData.length)}
                           height={chartHeight}
                           fill="transparent"
                           className="cursor-pointer"
@@ -499,7 +504,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
 
                   {thirtyDayData.map((d, idx) => {
                     if (idx % 5 === 0 || idx === thirtyDayData.length - 1) {
-                      const x = paddingX + (idx / (thirtyDayData.length - 1)) * usableWidth;
+                      const x = paddingX + (idx / Math.max(1, thirtyDayData.length - 1)) * usableWidth;
                       return (
                         <text
                           key={idx}
@@ -760,7 +765,7 @@ export const ReportsView: React.FC<ReportsViewProps> = ({
       )}
 
       {/* SECTION 4: CLINICAL RESEARCH & HIPAA RECOVERY ANALYTICS */}
-      {activeReportSection === 'research' && (
+      {researchAllowed && activeReportSection === 'research' && (
         <ResearchDashboardView
           checkIns={checkIns}
           onOpenHipaaModal={onOpenHipaaModal}
