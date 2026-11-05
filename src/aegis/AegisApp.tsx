@@ -68,6 +68,7 @@ import { CloudUserContext, useAccountState } from './cloud/useCloudState';
 import { AccountTools } from './cloud/AccountTools';
 import { calculateBalanceScore, SCORE_VERSION } from './cloud/recoveryScore';
 import { Button } from '@/components/ui/button';
+import { StudyGate } from './cloud/StudyGate';
 
 function DashboardContent({ user }) {
   const { isDark } = useTheme();
@@ -726,7 +727,7 @@ export default function App() {
   return (
     <ThemeProvider>
       <NotificationProvider>
-        <AccountGate>{user => <CloudUserContext.Provider value={user.id}><DashboardContent key={user.id} user={user}/></CloudUserContext.Provider>}</AccountGate>
+        <AccountGate>{user => <StudyGate key={user.id} userId={user.id}><CloudUserContext.Provider value={user.id}><DashboardContent key={user.id} user={user}/></CloudUserContext.Provider></StudyGate>}</AccountGate>
       </NotificationProvider>
     </ThemeProvider>
   );
