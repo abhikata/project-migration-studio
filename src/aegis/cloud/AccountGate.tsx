@@ -13,6 +13,15 @@ export function AccountGate({ children }: { children: (user: User) => ReactNode 
   const [stage, setStage] = useState<Stage>("loading");
 
   useEffect(() => {
+    const originalFetch=window.fetch.bind(window);
+    window.fetch=async (input,init)=>{
+      const url=new URL(input instanceof Request?input.url:String(input),window.location.origin);
+      if(url.origin!==window.location.origin||!url.pathname.startsWith('/api/'))return originalFetch(input,init);
+      const {data}=await supabase.auth.getSession();
+      const headers=new Headers(input instanceof Request?input.headers:init?.headers);
+      if(data.session)headers.set('Authorization',`Bearer ${data.session.access_token}`);
+      return originalFetch(input,{...init,headers});
+    };
     const check = async (u: User | null) => {
       setUser(u);
       if (!u) return setStage("signed-out");
@@ -23,7 +32,7 @@ export function AccountGate({ children }: { children: (user: User) => ReactNode 
     const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_IN" || event === "SIGNED_OUT") check(session?.user ?? null);
     });
-    return () => sub.subscription.unsubscribe();
+    return () => {sub.subscription.unsubscribe();window.fetch=originalFetch;};
   }, []);
 
   if (stage === "loading") return <div className="min-h-screen bg-background" />;

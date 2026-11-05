@@ -28,7 +28,7 @@ export function ControlCheckIn({userId,subjectId}:{userId:string;subjectId:strin
   const score=calculateBalanceScore(inputs);
   const save=async()=>{
     setBusy(true);setMessage('');
-    const date=new Date().toISOString().split('T')[0];
+    const date=new Date().toISOString().slice(0,10);
     const row:DailyCheckIn={...inputs,id:crypto.randomUUID(),date,prs:score,scoreVersion:SCORE_VERSION,trainingIntensityRpe:inputs.muscleSoreness,journalText:'',prescriptions:[]};
     const next=[...rows.filter(r=>r.date!==date),row];
     const {error}=await supabase.from('user_data').upsert({user_id:userId,kind:'checkIns',data:next as unknown as import('@/integrations/supabase/types').Json,updated_at:new Date().toISOString()});

@@ -1,6 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { safeResearchValue, csvCell } from '@/aegis/cloud/researchExport';
+import type { Json } from '@/integrations/supabase/types';
 
 export const researchAccess = createServerFn({method:'GET'}).middleware([requireSupabaseAuth]).handler(async ({context}) => {
   const {data,error} = await context.supabase.from('user_roles').select('role').eq('user_id',context.userId);
@@ -11,7 +12,7 @@ export const exportResearch = createServerFn({method:'POST'}).middleware([requir
   const {data:roles,error:roleError} = await context.supabase.from('user_roles').select('role').eq('user_id',context.userId);
   if (roleError || !roles?.some(r => r.role==='admin' || r.role==='researcher')) throw new Error('Researcher access required.');
   const {supabaseAdmin} = await import('@/integrations/supabase/client.server');
-  const records: {subject_id:string;study_group:string|null;kind:string;data:unknown;updated_study_day:number}[]=[];
+  const records: {subject_id:string;study_group:string|null;kind:string;data:Json;updated_study_day:number}[]=[];
   const checkIns: unknown[][]=[];
   let count=0;
   for (let offset=0;;offset+=500) {
@@ -23,12 +24,12 @@ export const exportResearch = createServerFn({method:'POST'}).middleware([requir
       if (readError) throw readError;
       count++;
       for (const row of rows ?? []) {
-        const safe = safeResearchValue(row.data,subject.enrolled_at);
+        const safe = (safeResearchValue(row.data,subject.enrolled_at) ?? null) as Json;
         records.push({subject_id:subject.subject_id,study_group:subject.study_group,kind:row.kind,data:safe,updated_study_day:Number(safeResearchValue(row.updated_at,subject.enrolled_at))});
         if (row.kind==='checkIns' && Array.isArray(safe)) for (const item of safe) {
           if (!item || typeof item!=='object') continue;
           const c = item as Record<string,unknown>;
-          checkIns.push([subject.subject_id,subject.study_group,c.dateStudyDay,c.prs,c.sleepHours,c.sleepQuality,c.academicStress,c.muscleSoreness,c.moodRating,c.boundaryIntegrity,c.scoreVersion ?? 'legacy-unversioned']);
+          checkIns.push([subject.subject_id,subject.study_group,c['dateStudyDay'],c['prs'],c['sleepHours'],c['sleepQuality'],c['academicStress'],c['muscleSoreness'],c['moodRating'],c['boundaryIntegrity'],c['scoreVersion'] ?? 'legacy-unversioned']);
         }
       }
     }
