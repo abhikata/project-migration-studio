@@ -15,6 +15,13 @@
       "when": 1793245628465,
       "tag": "0001_research_subjects_and_export_access",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793852903569,
+      "tag": "0002_persistent_study_groups",
+      "breakpoints": true
     }
   ]
 }

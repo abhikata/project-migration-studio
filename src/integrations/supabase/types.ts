@@ -58,22 +58,31 @@ export type Database = {
       }
       research_subjects: {
         Row: {
+          assigned_at: string | null
+          assignment_version: string | null
           consent_version: string
           enrolled_at: string
+          study_group: string | null
           subject_id: string
           user_id: string
           withdrawn_at: string | null
         }
         Insert: {
+          assigned_at?: string | null
+          assignment_version?: string | null
           consent_version?: string
           enrolled_at?: string
+          study_group?: string | null
           subject_id?: string
           user_id: string
           withdrawn_at?: string | null
         }
         Update: {
+          assigned_at?: string | null
+          assignment_version?: string | null
           consent_version?: string
           enrolled_at?: string
+          study_group?: string | null
           subject_id?: string
           user_id?: string
           withdrawn_at?: string | null
@@ -124,7 +133,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_use_aegis_feature: { Args: { _kind: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
