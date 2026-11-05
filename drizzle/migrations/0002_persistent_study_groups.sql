@@ -1,0 +1,11 @@
+ALTER TABLE public.research_subjects ADD COLUMN study_group text;
+ALTER TABLE public.research_subjects ADD COLUMN assigned_at timestamptz;
+ALTER TABLE public.research_subjects ADD COLUMN assignment_version text;
+UPDATE public.research_subjects SET study_group = CASE WHEN (get_byte(decode(replace(gen_random_uuid()::text,'-',''),'hex'),0) % 2)=0 THEN 'A' ELSE 'B' END, assigned_at=now(), assignment_version='random-equal-v1';
+ALTER TABLE public.research_subjects ADD CONSTRAINT valid_study_group CHECK (study_group IN ('A','B'));
+CREATE FUNCTION public.assign_study_group() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN NEW.study_group := CASE WHEN (get_byte(decode(replace(gen_random_uuid()::text,'-',''),'hex'),0) % 2)=0 THEN 'A' ELSE 'B' END; NEW.assigned_at:=now(); NEW.assignment_version:='random-equal-v1'; RETURN NEW; END $$;
+CREATE TRIGGER assign_group_on_enrollment BEFORE INSERT ON public.research_subjects FOR EACH ROW EXECUTE FUNCTION public.assign_study_group();
+CREATE OR REPLACE FUNCTION public.protect_subject_identity() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF NEW.user_id IS DISTINCT FROM OLD.user_id OR NEW.subject_id IS DISTINCT FROM OLD.subject_id OR NEW.enrolled_at IS DISTINCT FROM OLD.enrolled_at OR NEW.consent_version IS DISTINCT FROM OLD.consent_version OR NEW.study_group IS DISTINCT FROM OLD.study_group OR NEW.assigned_at IS DISTINCT FROM OLD.assigned_at OR NEW.assignment_version IS DISTINCT FROM OLD.assignment_version THEN RAISE EXCEPTION 'Subject identity and group assignment cannot change'; END IF; RETURN NEW; END $$;
+CREATE FUNCTION public.can_use_aegis_feature(_kind text) RETURNS boolean LANGUAGE sql STABLE SET search_path=public AS $$ SELECT _kind='checkIns' OR NOT EXISTS(SELECT 1 FROM public.research_subjects WHERE user_id=auth.uid() AND study_group='A') $$;
+DROP POLICY "own data" ON public.user_data;
+CREATE POLICY "own allowed data" ON public.user_data FOR ALL TO authenticated USING(auth.uid()=user_id AND EXISTS(SELECT 1 FROM public.consents WHERE user_id=auth.uid()) AND public.can_use_aegis_feature(kind)) WITH CHECK(auth.uid()=user_id AND EXISTS(SELECT 1 FROM public.consents WHERE user_id=auth.uid()) AND public.can_use_aegis_feature(kind));

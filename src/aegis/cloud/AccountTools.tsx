@@ -23,7 +23,7 @@ export function AccountTools({userId,onResearch,onAccess}:{userId:string;onResea
   const enroll=async()=>{
     setSaving(true);
     const {data,error}=await supabase.from('research_subjects').upsert({user_id:userId,withdrawn_at:null},{onConflict:'user_id'}).select('subject_id,withdrawn_at').single();
-    setSaving(false); if(error)return setMsg(error.message);setSubject(data);setMsg('Study sharing enabled.');
+    setSaving(false); if(error)return setMsg(error.message);setSubject(data);setMsg('Study sharing enabled.');window.dispatchEvent(new Event('aegis-study-change'));
   };
   const withdraw=async()=>{
     const {error}=await supabase.from('research_subjects').update({withdrawn_at:new Date().toISOString()}).eq('user_id',userId);

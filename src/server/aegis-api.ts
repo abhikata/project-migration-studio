@@ -82,8 +82,20 @@ function initAi() {
 }
 
 export async function dispatch(request: Request): Promise<globalThis.Response> {
-  initAi();
   const url = new URL(request.url);
+  const authHeader=request.headers.get('Authorization');
+  if(!authHeader?.startsWith('Bearer '))return globalThis.Response.json({error:'Sign in required.'},{status:401});
+  const {createClient}=await import('@supabase/supabase-js');
+  const key=process.env['SUPABASE_PUBLISHABLE_KEY'];
+  const backendUrl=process.env['SUPABASE_URL'];
+  if(!key||!backendUrl)return globalThis.Response.json({error:'Account service unavailable.'},{status:503});
+  const client=createClient(backendUrl,key,{auth:{persistSession:false,autoRefreshToken:false},global:{headers:{Authorization:authHeader}}});
+  const {data:identity,error:authError}=await client.auth.getUser(authHeader.slice(7));
+  if(authError||!identity.user)return globalThis.Response.json({error:'Sign in required.'},{status:401});
+  const {data:subject,error:groupError}=await client.from('research_subjects').select('study_group').eq('user_id',identity.user.id).maybeSingle();
+  if(groupError)return globalThis.Response.json({error:'Study access could not be checked.'},{status:503});
+  if(subject?.study_group==='A')return globalThis.Response.json({error:'Group A has check-in access only.'},{status:403});
+  initAi();
   const handler = routes.get(request.method + ' ' + url.pathname);
   if (!handler) return Response.json({ error: 'Not found' }, { status: 404 });
   let body: any = {};
