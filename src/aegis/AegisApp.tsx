@@ -69,11 +69,14 @@ import { AccountTools } from './cloud/AccountTools';
 import { calculateBalanceScore, SCORE_VERSION } from './cloud/recoveryScore';
 import { Button } from '@/components/ui/button';
 import { StudyGate } from './cloud/StudyGate';
+import { localDay } from './cloud/studyDay';
+import { ResearchExportScreen } from './cloud/ResearchExportScreen';
 
 function DashboardContent({ user }) {
   const { isDark } = useTheme();
   const [athlete, setAthlete] = useAccountState<AthleteProfile>('athlete', {...initialAthlete, id: user.id, name: '', email: '', tier: 'free', dailyMessagesUsed: 0, researchConsentGiven: false});
   const [checkIns, setCheckIns, checkInsLoaded] = useAccountState<DailyCheckIn[]>('checkIns', []);
+  const [journals,setJournals,journalsLoaded] = useAccountState<{date:string;text:string}[]>('journals',[]);
   const [tasks, setTasks, tasksLoaded] = useAccountState<TaskItem[]>('tasks', []);
   const [habits, setHabits, habitsLoaded] = useAccountState<HabitItem[]>('habits', []);
   const [critique, setCritique] = useAccountState<DailyCritique>('critique', {...initialCritique, score: 0, headline: 'No review yet', verdict: '', strengths: [], vulnerabilities: [], priorityFix: ''});
@@ -202,7 +205,7 @@ function DashboardContent({ user }) {
         };
         return updatedList;
       }
-      return [
+      return [...prev,
         {
           id: 'chk-' + Date.now(),
           date: todayStr,
@@ -215,7 +218,7 @@ function DashboardContent({ user }) {
           trainingIntensityRpe: 6,
           muscleSoreness: soreness,
           moodRating: mood,
-          journalText: 'Sleep and daily balance recalibrated.',
+          journalText: '',
           prescriptions: ['Paced schedule aligned with current sleep recharge'],
         },
       ];
@@ -353,7 +356,7 @@ function DashboardContent({ user }) {
     }));
   };
 
-  if (!checkInsLoaded || !tasksLoaded || !habitsLoaded || !foodLogsLoaded || !calendarEventsLoaded) return <div className="p-8 bg-background text-foreground">Loading your saved logs…</div>;
+  if (!checkInsLoaded || !journalsLoaded || !tasksLoaded || !habitsLoaded || !foodLogsLoaded || !calendarEventsLoaded) return <div className="p-8 bg-background text-foreground">Loading your saved logs…</div>;
 
   return (
     <div
@@ -393,6 +396,8 @@ function DashboardContent({ user }) {
           <main className="flex-1 min-w-0">
             {activeTab === 'checkin' && (
               <DailyCheckInView
+                journalText={journals.find(j=>j.date===localDay())?.text ?? ''}
+                onSaveJournal={text=>setJournals(prev=>[...prev.filter(j=>j.date!==localDay()),{date:localDay(),text}])}
                 onSaveCheckIn={handleSaveCheckIn}
                 latestCheckIn={latestCheckIn}
                 biomarkers={biomarkers}
@@ -518,7 +523,7 @@ function DashboardContent({ user }) {
 
             {activeTab === 'calendar' && (<>
               <p className="mb-4 text-sm text-muted-foreground">Google Calendar is not connected. Workspace Calendar setup is still needed.</p>
-              <CalendarView events={calendarEvents} onAddEvent={handleAddCalendarEvent}/>
+              <CalendarView events={calendarEvents} onAddEvent={handleAddCalendarEvent} onToggleEventComplete={id=>setCalendarEvents(prev=>prev.map(e=>e.id===id?{...e,completed:!e.completed}:e))}/>
             </>)}
 
             {activeTab === 'reports' && (
@@ -651,7 +656,7 @@ Built by a student-athlete, for student-athletes.
       />
 
       {/* Researcher Portal Modal for BSMD Data Analysis & Export */}
-      {researchAllowed && <ResearcherPortalModal
+      {researchAllowed && <ResearchExportScreen
         isOpen={isResearcherPortalOpen}
         onClose={() => setIsResearcherPortalOpen(false)}
         checkIns={checkIns}

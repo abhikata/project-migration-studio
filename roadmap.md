@@ -1,4 +1,9 @@
 # Work
+- [ ] Build researcher export screen and Google Sheets export with graph-ready score rows and protected subject datasets.
+- [ ] Verify phone/computer home-screen support and add installation controls where available.
+- [ ] Create isolated A/B test accounts and test saved data, group UI, export permissions, and main feature flows.
+- [ ] Strengthen check-ins, journal, habits, tasks, meals, calendar persistence and remove sample observations.
+- [ ] Group A daily completion screen after successful save.
 - [x] Implement permanent database-assigned study groups; Group A sliders only, Group B full app.
 - [x] Add manifest-only PWA home-screen access; phone installation needs published-app verification.
 - [ ] Verify assignment, Group A/B screens and check-in refresh persistence end-to-end — blocked: no consenting test participant account; do not enroll the requesting user on their behalf.
