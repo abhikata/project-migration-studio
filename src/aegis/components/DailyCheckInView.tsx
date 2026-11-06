@@ -20,6 +20,8 @@ interface DailyCheckInViewProps {
   onNavigateToReports?: () => void;
   onNavigateToSleepTab?: () => void;
   tier?: string;
+  journalText?: string;
+  onSaveJournal?: (text:string)=>void;
 }
 
 export const DailyCheckInView: React.FC<DailyCheckInViewProps> = ({
@@ -31,6 +33,8 @@ export const DailyCheckInView: React.FC<DailyCheckInViewProps> = ({
   onOpenSmartAlarm,
   onTriggerCrisisModal,
   onNavigateToSleepTab,
+  journalText,
+  onSaveJournal,
 }) => {
   const { isDark } = useTheme();
 
@@ -47,10 +51,10 @@ export const DailyCheckInView: React.FC<DailyCheckInViewProps> = ({
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-200">
       
       {/* 1. Adaptive Buffer Notification Alert (Quiet & Actionable) */}
-      <AdaptiveBufferCard
+      {!adaptiveBufferAlert.isApproved&&<AdaptiveBufferCard
         alert={adaptiveBufferAlert}
         onApproveShift={onApproveAdaptiveBuffer}
-      />
+      />}
 
       {/* 2. Primary Single Focus Component: 1-Minute Mindful Check-in */}
       <MindfulCheckInCard
@@ -64,8 +68,8 @@ export const DailyCheckInView: React.FC<DailyCheckInViewProps> = ({
 
       {/* 3. Thoughtful Daily Journaling with Non-Clinical Daily Prompt */}
       <DailyJournalCard
-        initialText={latestCheckIn?.journalText}
-        onSaveJournal={handleJournalSave}
+        initialText={journalText ?? latestCheckIn?.journalText ?? ''}
+        onSaveJournal={onSaveJournal ?? handleJournalSave}
       />
 
       {/* 4. Visual Consistency Tracker (Check-in & Journal Streaks & Rewards) */}

@@ -24,10 +24,8 @@ export const DailyJournalCard: React.FC<DailyJournalCardProps> = ({
 }) => {
   const { isDark } = useTheme();
   const [promptIndex, setPromptIndex] = useState(0);
-  const [journalContent, setJournalContent] = useState(
-    initialText ||
-      'Felt a bit rushed in the afternoon between meetings. Taking the evening to decompress, step away from screens, and restore some quiet.'
-  );
+  const [journalContent, setJournalContent] = useState(initialText);
+  useEffect(()=>setJournalContent(initialText),[initialText]);
   const [isSaved, setIsSaved] = useState(false);
   const [selectedMood, setSelectedMood] = useState<string>('Reflective');
 
