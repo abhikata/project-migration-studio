@@ -15,3 +15,4 @@
 - The versioned Aegis balance heuristic lives in a shared tested function and records boundary input; it must not be described as validated Laurent PRS.
 - StudyGate resolves immutable database-assigned study arms before mounting the dashboard; Group A uses a separate non-AI slider screen and data policies restrict it to check-ins, including after withdrawal to avoid crossover.
 - Home-screen support is manifest-only; do not add offline caches or service workers without an explicit offline request.
+- The legacy same-origin API bridge attaches the current account bearer from AccountGate and validates identity plus study arm in dispatch, so Group A cannot invoke full-feature APIs by bypassing the screen.
