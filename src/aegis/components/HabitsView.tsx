@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { HabitItem, HabitCategory, DailyCritique, TaskItem } from '../types';
 import { useTheme } from '../context/ThemeContext';
+import {useAccountState} from '../cloud/useCloudState';
 import { 
   CheckCircle2, Flame, Plus, Sparkles, Droplets, Utensils, 
   RotateCcw, ShieldAlert, Award, Play, Pause, Square, 
@@ -29,7 +30,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const { isDark } = useTheme();
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [isGeneratingCritique, setIsGeneratingCritique] = useState(false);
-  const [waterGlasses, setWaterGlasses] = useState(5); // target: 8 glasses (2.5L)
+  const [waterGlasses, setWaterGlasses] = useAccountState<number>('waterGlasses',0);
   const [showAddHabit, setShowAddHabit] = useState(false);
 
   // New habit form
@@ -41,7 +42,7 @@ export const HabitsView: React.FC<HabitsViewProps> = ({
   const [focusDuration, setFocusDuration] = useState<number>(25); // minutes
   const [timeLeftSeconds, setTimeLeftSeconds] = useState<number>(25 * 60);
   const [isTimerRunning, setIsTimerRunning] = useState<boolean>(false);
-  const [focusCompletedCount, setFocusCompletedCount] = useState<number>(1);
+  const [focusCompletedCount, setFocusCompletedCount] = useAccountState<number>('focusCompletedCount',0);
 
   // Timer interval
   useEffect(() => {

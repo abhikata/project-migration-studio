@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { CalendarEvent, MuscleId } from '../types';
 import { useTheme } from '../context/ThemeContext';
+import {localDay} from '../cloud/studyDay';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, Plus, Clock, Dumbbell, BookOpen, Utensils, HeartPulse, CheckCircle2 } from 'lucide-react';
 
 interface CalendarViewProps {
@@ -16,8 +17,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   onToggleEventComplete,
 }) => {
   const { isDark } = useTheme();
-  const [selectedDate, setSelectedDate] = useState('2026-10-05');
-  const [currentMonth, setCurrentMonth] = useState('October 2026');
+  const [selectedDate, setSelectedDate] = useState(localDay());
+  const [month,setMonth]=useState(()=>new Date(new Date().getFullYear(),new Date().getMonth(),1));
+  const currentMonth=month.toLocaleDateString('en-US',{month:'long',year:'numeric'});
   const [showAddModal, setShowAddModal] = useState(false);
 
   // New Event Form State
@@ -28,9 +30,9 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
   const [newMuscles, setNewMuscles] = useState<MuscleId[]>(['quads', 'calves']);
 
   // Days of current view month (October 2026 starting Thursday Oct 1)
-  const daysInMonth = Array.from({ length: 31 }, (_, i) => {
+  const daysInMonth = Array.from({ length: new Date(month.getFullYear(),month.getMonth()+1,0).getDate() }, (_, i) => {
     const dayNum = i + 1;
-    const dateStr = `2026-10-${dayNum < 10 ? '0' + dayNum : dayNum}`;
+    const dateStr = localDay(new Date(month.getFullYear(),month.getMonth(),dayNum));
     const dayEvents = events.filter((e) => e.date === dateStr);
     return {
       dayNum,
@@ -149,6 +151,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
             <h2 className="font-serif text-lg font-normal tracking-tight">{currentMonth}</h2>
             <div className="flex items-center gap-1">
               <button
+                aria-label="Previous month" onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()-1,1))}
                 className={`p-1.5 rounded-[6px] border transition cursor-pointer ${
                   isDark ? 'bg-[#161A1D] border-[#2B323A] text-slate-300' : 'bg-[#FBF9F6] border-[#EFECE6] text-slate-700'
                 }`}
@@ -156,6 +159,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 <ChevronLeft className="w-4 h-4" />
               </button>
               <button
+                aria-label="Next month" onClick={()=>setMonth(new Date(month.getFullYear(),month.getMonth()+1,1))}
                 className={`p-1.5 rounded-[6px] border transition cursor-pointer ${
                   isDark ? 'bg-[#161A1D] border-[#2B323A] text-slate-300' : 'bg-[#FBF9F6] border-[#EFECE6] text-slate-700'
                 }`}
@@ -179,14 +183,11 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           {/* Days Grid */}
           <div className="grid grid-cols-7 gap-2">
             {/* Offset for Thursday Oct 1 (4 empty cells: Sun, Mon, Tue, Wed) */}
-            <div className={`h-16 sm:h-20 rounded-[8px] opacity-25 border ${isDark ? 'border-[#2B323A] bg-[#161A1D]' : 'border-[#EFECE6] bg-[#FBF9F6]'}`} />
-            <div className={`h-16 sm:h-20 rounded-[8px] opacity-25 border ${isDark ? 'border-[#2B323A] bg-[#161A1D]' : 'border-[#EFECE6] bg-[#FBF9F6]'}`} />
-            <div className={`h-16 sm:h-20 rounded-[8px] opacity-25 border ${isDark ? 'border-[#2B323A] bg-[#161A1D]' : 'border-[#EFECE6] bg-[#FBF9F6]'}`} />
-            <div className={`h-16 sm:h-20 rounded-[8px] opacity-25 border ${isDark ? 'border-[#2B323A] bg-[#161A1D]' : 'border-[#EFECE6] bg-[#FBF9F6]'}`} />
+            {Array.from({length:month.getDay()},(_,i)=><div key={`offset-${i}`} className="h-16 sm:h-20"/>)}
 
             {daysInMonth.map((d) => {
               const isSelected = d.dateStr === selectedDate;
-              const isToday = d.dateStr === '2026-10-05';
+              const isToday = d.dateStr === localDay();
 
               return (
                 <button
