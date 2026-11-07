@@ -252,9 +252,8 @@ function DashboardContent({ user }) {
   const handleRefreshBiomarkers = () => {
     setBiomarkers((prev) => ({
       ...prev,
-      steps: prev.steps + 240,
       batteryLevel: Math.min(100, Math.max(20, prev.batteryLevel)),
-      lastSyncTime: 'Updated just now from Apple Watch / Pedometer',
+      lastSyncTime: 'Manual entries only — no device connected',
     }));
   };
 

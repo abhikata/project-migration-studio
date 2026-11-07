@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { researchAccess } from '@/lib/research.functions';
 import { Button } from '@/components/ui/button';
 import { LogOut, Download } from 'lucide-react';
+import {InstallApp} from './InstallApp';
 
 export function AccountTools({userId,onResearch,onAccess}:{userId:string;onResearch:()=>void;onAccess:(allowed:boolean)=>void}) {
   const access=useServerFn(researchAccess);
@@ -35,6 +36,7 @@ export function AccountTools({userId,onResearch,onAccess}:{userId:string;onResea
     <div className="max-w-7xl mx-auto flex flex-wrap items-center gap-3 text-xs">
       <span role="status">{saveErrors.length?'Not saved — '+saveErrors[0]:isPending?'Saving…':'Account saving on'}</span>
       {allowed&&<Button size="sm" variant="outline" onClick={onResearch}><Download/>Research exports</Button>}
+      <InstallApp/>
       <Button className="ml-auto" size="sm" variant="ghost" disabled={isPending} onClick={()=>supabase.auth.signOut()}><LogOut/>Sign out</Button>
     </div>
     <details className="max-w-7xl mx-auto mt-2 text-xs">

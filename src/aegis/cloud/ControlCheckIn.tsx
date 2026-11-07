@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { calculateBalanceScore, SCORE_VERSION, type RecoveryInputs } from './recoveryScore';
 import type { DailyCheckIn } from '../types';
 import { localDay, doneToday } from './studyDay';
+import {InstallApp} from './InstallApp';
 
 const fields: {key:keyof RecoveryInputs;label:string;min:number;max:number;step:number}[] = [
   {key:'sleepHours',label:'Sleep hours',min:0,max:12,step:.5},
@@ -36,7 +37,7 @@ export function ControlCheckIn({userId,subjectId}:{userId:string;subjectId:strin
     setBusy(false);if(error)return setMessage('Not saved — '+error.message);setRows(next);setMessage('Check-in saved.');
   };
   return <div className="min-h-screen bg-background text-foreground">
-    <header className="border-b border-border px-5 py-4 flex items-center justify-between gap-3"><span className="font-serif text-xl">Aegis Athlete</span><Button variant="ghost" size="sm" disabled={busy} onClick={()=>supabase.auth.signOut()}><LogOut/>Sign out</Button></header>
+    <header className="border-b border-border px-5 py-4 flex flex-wrap items-center justify-between gap-3"><span className="font-serif text-xl">Aegis Athlete</span><InstallApp/><Button variant="ghost" size="sm" disabled={busy} onClick={()=>supabase.auth.signOut()}><LogOut/>Sign out</Button></header>
     <main className="max-w-xl mx-auto px-5 py-8 space-y-7">
       <div><p className="text-sm text-muted-foreground">Group A · Subject {subjectId}</p><h1 className="font-serif text-3xl mt-3">Daily check-in</h1></div>
       {loaded&&doneToday(rows)?<section role="status" className="border-y border-border py-10 space-y-3"><h2 className="font-serif text-3xl">Done for the day</h2><p>Thank you for participating!</p></section>:<><div className="space-y-6">{fields.map(f=><label key={f.key} className="block space-y-2"><span className="flex justify-between gap-3 text-sm"><span>{f.label}</span><output className="tabular-nums">{inputs[f.key]}{f.key==='sleepHours'?' h':' / 10'}</output></span><input className="w-full accent-primary" aria-label={f.label} type="range" min={f.min} max={f.max} step={f.step} value={inputs[f.key]} disabled={!loaded||busy} onChange={e=>{setInputs(old=>({...old,[f.key]:Number(e.target.value)}));setMessage('');}}/></label>)}</div>
