@@ -40,7 +40,7 @@ export const QuickActionsFloatingBar: React.FC<QuickActionsFloatingBarProps> = (
   }, [onOpenWorkout, onOpenMeal, onOpenBreathingPacer]);
 
   return (
-    <aside aria-label="Quick Actions" className="fixed bottom-6 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end">
+    <aside aria-label="Quick Actions" className="fixed bottom-24 right-4 sm:bottom-24 sm:right-6 z-40 flex flex-col items-end">
       {isExpanded ? (
         <div
           className={`rounded-[10px] p-2 border transition-all duration-200 flex items-center gap-1.5 backdrop-blur-md ${
