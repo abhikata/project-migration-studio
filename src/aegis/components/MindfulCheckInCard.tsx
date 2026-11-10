@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useState } from 'react';
 import { calculateBalanceScore, SCORE_VERSION } from '../cloud/recoveryScore';
+import {localDay} from '../cloud/studyDay';
 import { DailyCheckIn, BiomarkerData } from '../types';
 import { useTheme } from '../context/ThemeContext';
 import { Wind, Shield, Check, Sparkles, Clock, AlertCircle, ArrowUpRight, Heart, Brain, Moon, Sliders, RefreshCw } from 'lucide-react';
@@ -136,7 +137,7 @@ export const MindfulCheckInCard: React.FC<MindfulCheckInCardProps> = ({
 
       const checkInPayload: DailyCheckIn = {
         id: 'chk-' + Date.now(),
-        date: new Date().toISOString().split('T')[0],
+        date: localDay(),
         prs: equilibriumScore,
         sleepHours,
         sleepQuality: sleepRestoration,

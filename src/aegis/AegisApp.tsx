@@ -74,7 +74,10 @@ import { ResearchExportScreen } from './cloud/ResearchExportScreen';
 
 function DashboardContent({ user }) {
   const { isDark } = useTheme();
-  const [athlete, setAthlete] = useAccountState<AthleteProfile>('athlete', {...initialAthlete, id: user.id, name: '', email: '', tier: 'free', dailyMessagesUsed: 0, researchConsentGiven: false});
+  const [athlete, setAthlete, athleteLoaded] = useAccountState<AthleteProfile>('athlete', {...initialAthlete, id: user.id, name: '', email: '', tier: 'free', dailyMessagesUsed: 0, researchConsentGiven: false});
+  const [workouts,setWorkouts,workoutsLoaded]=useAccountState('workouts',[]);
+  const [loadError,setLoadError]=useState('');
+  useEffect(()=>{const listener=(e:Event)=>setLoadError((e as CustomEvent).detail.error);window.addEventListener('aegis-load-error',listener);return()=>window.removeEventListener('aegis-load-error',listener);},[]);
   const [checkIns, setCheckIns, checkInsLoaded] = useAccountState<DailyCheckIn[]>('checkIns', []);
   const [journals,setJournals,journalsLoaded] = useAccountState<{date:string;text:string}[]>('journals',[]);
   const [tasks, setTasks, tasksLoaded] = useAccountState<TaskItem[]>('tasks', []);
@@ -191,7 +194,7 @@ function DashboardContent({ user }) {
 
     // 3. Update or append latest check-in with new sleep and new Laurent PRS
     setCheckIns((prev) => {
-      const todayStr = new Date().toISOString().split('T')[0];
+      const todayStr = localDay();
       const lastIndex = prev.length - 1;
       if (lastIndex >= 0 && prev[lastIndex].date === todayStr) {
         const updatedList = [...prev];
@@ -300,13 +303,13 @@ function DashboardContent({ user }) {
   };
 
   // Handle logging workout directly from muscle map
-  const handleLogWorkoutForMuscle = (muscleId: MuscleId) => {
+  const handleLogWorkoutForMuscle = (muscleId: MuscleId, details?: {workoutType:string;durationMinutes:number;rpe:number;notes:string}) => {
     const muscle = muscles[muscleId];
     // Mark as worked
     handleUpdateMuscle(muscleId, {
       status: 'worked',
       sorenessLevel: Math.min(10, muscle.sorenessLevel + 3),
-      lastWorkedDate: 'Just now',
+      lastWorkedDate: localDay(),
     });
 
     // Add task
@@ -315,7 +318,7 @@ function DashboardContent({ user }) {
       title: `${muscle.commonName} Training Session`,
       category: 'training',
       startTime: '17:00',
-      durationMinutes: 45,
+      durationMinutes: details?.durationMinutes ?? 45,
       estimatedFriction: 'medium',
       isCompleted: true,
       isPostponed: false,
@@ -327,15 +330,16 @@ function DashboardContent({ user }) {
     // Add calendar event
     const newCalEvent: CalendarEvent = {
       id: 'cal-work-' + Date.now(),
-      date: new Date().toISOString().slice(0,10),
+      date: localDay(),
       title: `${muscle.commonName} Session`,
       category: 'workout',
       time: '17:00',
-      durationMinutes: 45,
+      durationMinutes: details?.durationMinutes ?? 45,
       completed: true,
       musclesWorked: [muscleId],
     };
     handleAddCalendarEvent(newCalEvent);
+    setWorkouts(prev=>[...prev,{id:crypto.randomUUID(),date:localDay(),muscleId,workoutType:details?.workoutType??'Training session',durationMinutes:details?.durationMinutes??45,rpe:details?.rpe??null,notes:details?.notes??''}]);
   };
 
   // Handle saving workout from the omnipresent Quick Actions floating bar
@@ -346,16 +350,16 @@ function DashboardContent({ user }) {
     rpe: number;
     notes: string;
   }) => {
-    handleLogWorkoutForMuscle(data.muscleId);
+    handleLogWorkoutForMuscle(data.muscleId,data);
     setBiomarkers((prev) => ({
       ...prev,
-      steps: prev.steps + Math.round(data.durationMinutes * 42),
       batteryLevel: Math.max(12, prev.batteryLevel - Math.round(data.rpe * 1.4)),
       lastSyncTime: `Workout logged (${data.workoutType}) · Exertion synced`,
     }));
   };
 
-  if (!checkInsLoaded || !journalsLoaded || !tasksLoaded || !habitsLoaded || !foodLogsLoaded || !calendarEventsLoaded) return <div className="p-8 bg-background text-foreground">Loading your saved logs…</div>;
+  if(loadError)return <div className="p-8 bg-background text-foreground space-y-4"><p role="alert">Your saved entries couldn’t load. {loadError}</p><Button onClick={()=>window.location.reload()}>Try again</Button></div>;
+  if (!athleteLoaded || !workoutsLoaded || !checkInsLoaded || !journalsLoaded || !tasksLoaded || !habitsLoaded || !foodLogsLoaded || !calendarEventsLoaded) return <div className="p-8 bg-background text-foreground">Loading your saved logs…</div>;
 
   return (
     <div

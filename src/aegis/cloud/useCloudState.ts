@@ -26,7 +26,7 @@ export function useCloudState<T>(userId: string, kind: string, initial: T): [T, 
       .maybeSingle()
       .then(({ data, error }) => {
         if (!alive) return;
-        if (error) { setError(error.message); return; }
+        if (error) { setError(error.message);window.dispatchEvent(new CustomEvent('aegis-load-error',{detail:{kind,error:error.message}})); return; }
         if (data) {
           setValue(data.data as T);
           latest.current=data.data as T;
@@ -39,15 +39,14 @@ export function useCloudState<T>(userId: string, kind: string, initial: T): [T, 
   }, [userId, kind]);
 
   const update:Dispatch<SetStateAction<T>>=(action)=>{
-    if(!loaded)return;
+    if(!loaded||!userId)return;
     const next=typeof action==='function'?(action as (previous:T)=>T)(latest.current):action;
     latest.current=next;dirty.current=true;setValue(next);setSaving(true);
     window.dispatchEvent(new CustomEvent('aegis-save-status',{detail:{kind,saving:true,error:null}}));
     writes.current=writes.current.then(async()=>{
       const {error}=await supabase.from('user_data').upsert({user_id:userId,kind,data:next as unknown as Json,updated_at:new Date().toISOString()});
-      setError(error?.message??null);
-      if(latest.current===next){dirty.current=!!error;setSaving(false);}
-    }).catch(e=>{setError(e instanceof Error?e.message:'Save failed');setSaving(false);});
+      if(latest.current===next){setError(error?.message??null);dirty.current=!!error;setSaving(false);}
+    }).catch(e=>{if(latest.current===next){dirty.current=true;setError(e instanceof Error?e.message:'Save failed');setSaving(false);}});
   };
   useEffect(()=>{
     const warn=(event:BeforeUnloadEvent)=>{if(!dirty.current)return;event.preventDefault();};

@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { AthleteProfile, ChatMessage, DailyCheckIn, TaskItem, BiomarkerData } from '../types';
 import { useTheme } from '../context/ThemeContext';
+import {useAccountState} from '../cloud/useCloudState';
 import { 
   Zap, Send, Loader2, Sparkles, User, Bot, AlertCircle, Crown, ChevronUp, ChevronDown, 
   X, MessageSquare, HeartHandshake, ShieldCheck, ShieldAlert, RefreshCw, Layers 
@@ -45,7 +46,7 @@ export const FloatingAiCoachDock: React.FC<FloatingAiCoachDockProps> = ({
   const remainingQuota = Math.max(0, effectiveLimit - athlete.dailyMessagesUsed);
   const isOutOfMessages = remainingQuota <= 0;
 
-  const [messages, setMessages] = useState<ChatMessage[]>([
+  const [messages, setMessages] = useAccountState<ChatMessage[]>('coachMessages',[
     {
       id: 'init-floating',
       role: 'assistant',
