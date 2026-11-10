@@ -8,10 +8,11 @@ const fields: Record<string, string[]> = {
   foodLogs: ['timestamp','mealType','calories','protein','carbs','fat','glycemicIndex'],
   calendarEvents: ['date','category','durationMinutes','completed'],
   workouts: ['date','durationMinutes','rpe'],
+  waterLogs: ['timestamp','amountMl'],
   nutritionTarget: ['calorieTarget','proteinTarget','carbsTarget','fatTarget'],
   muscles: ['sorenessLevel','status','lastWorkedDate'],
   biomarkers: ['steps','restingHeartRate','sleepHours','sleepEfficiency','hrvMs'],
-  waterGlasses: [], focusCompletedCount: [],
+  waterGlasses: [], focusCompletedCount: [], hydrationTarget: [],
 };
 
 export function studyDay(value: unknown, enrollment: string): number | null {
@@ -27,7 +28,7 @@ export function studyDay(value: unknown, enrollment: string): number | null {
 export function projectResearchData(kind: string, data: unknown, enrollment: string, includeDates: boolean): unknown {
   const allowed = fields[kind];
   if (!allowed) return null;
-  if (kind==='waterGlasses'||kind==='focusCompletedCount') return typeof data==='number'&&Number.isFinite(data)?data:null;
+  if (kind==='waterGlasses'||kind==='focusCompletedCount'||kind==='hydrationTarget') return typeof data==='number'&&Number.isFinite(data)?data:null;
   const item=(raw:unknown):unknown=>{
     if (!raw || typeof raw!=='object' || Array.isArray(raw)) return null;
     return Object.fromEntries(allowed.flatMap(key=>{

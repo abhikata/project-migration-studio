@@ -37,7 +37,7 @@ export function AccountTools({userId,onResearch,onAccess}:{userId:string;onResea
       <span role="status">{saveErrors.length?'Not saved — '+saveErrors[0]:isPending?'Saving…':'Account saving on'}</span>
       {allowed&&<Button size="sm" variant="outline" onClick={onResearch}><Download/>Research exports</Button>}
       <InstallApp/>
-      <Button className="ml-auto" size="sm" variant="ghost" disabled={isPending} onClick={()=>supabase.auth.signOut()}><LogOut/>Sign out</Button>
+      <Button className="ml-auto" size="sm" variant="ghost" disabled={isPending||saveErrors.length>0} onClick={()=>supabase.auth.signOut()}><LogOut/>Sign out</Button>
     </div>
     <details className="max-w-7xl mx-auto mt-2 text-xs">
       <summary className="cursor-pointer">Study sharing {subject&&!subject.withdrawn_at?'· enrolled':'· optional'}</summary>
