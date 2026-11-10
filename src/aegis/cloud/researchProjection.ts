@@ -31,12 +31,14 @@ export function projectResearchData(kind: string, data: unknown, enrollment: str
   if (kind==='waterGlasses'||kind==='focusCompletedCount'||kind==='hydrationTarget') return typeof data==='number'&&Number.isFinite(data)?data:null;
   const item=(raw:unknown):unknown=>{
     if (!raw || typeof raw!=='object' || Array.isArray(raw)) return null;
-    return Object.fromEntries(allowed.flatMap(key=>{
+    return Object.fromEntries(allowed.flatMap<[string,unknown]>(key=>{
       const value=(raw as Record<string,unknown>)[key];
       if (['date','timestamp','lastWorkedDate'].includes(key)) {
         const relative=studyDay(value,enrollment);
         if(relative===null)return [];
-        return [[key+'StudyDay',relative],...(includeDates?[[key, String(value).slice(0,10)]]:[])];
+        const entries:[string,unknown][]=[[key+'StudyDay',relative]];
+        if(includeDates)entries.push([key,String(value).slice(0,10)]);
+        return entries;
       }
       const safe=safeResearchValue(value,enrollment,key);
       return safe===undefined?[]:[[key,safe]];

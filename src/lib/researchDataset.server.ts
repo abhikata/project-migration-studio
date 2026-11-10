@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Database, Json } from '@/integrations/supabase/types';
-import { safeResearchValue, csvCell } from '@/aegis/cloud/researchExport';
+import { csvCell } from '@/aegis/cloud/researchExport';
 import { projectResearchData, studyDay } from '@/aegis/cloud/researchProjection';
 export async function requireResearcher(client:SupabaseClient<Database>,userId:string) {
   const {data,error}=await client.from('user_roles').select('role').eq('user_id',userId);
@@ -25,13 +25,13 @@ export async function buildResearchDataset(includeDates:boolean) {
         if(row.kind==='calendarEvents'&&Array.isArray(row.data))for(const raw of row.data){
           if(!raw||typeof raw!=='object'||Array.isArray(raw))continue;
           const e=raw as Record<string,Json|undefined>;
-          calendar.push([s.subject_id,s.study_group,includeDates&&studyDay(e.date,s.enrolled_at)!==null?String(e.date).slice(0,10):null,studyDay(e.date,s.enrolled_at),typeof e.category==='string'&&['workout','study','recovery','meal'].includes(e.category)?e.category:null,typeof e.durationMinutes==='number'?e.durationMinutes:null,typeof e.completed==='boolean'?e.completed:null]);
+          calendar.push([s.subject_id,s.study_group,includeDates&&studyDay(e['date'],s.enrolled_at)!==null?String(e['date']).slice(0,10):null,studyDay(e['date'],s.enrolled_at),typeof e['category']==='string'&&['workout','study','recovery','meal'].includes(e['category'])?e['category']:null,typeof e['durationMinutes']==='number'?e['durationMinutes']:null,typeof e['completed']==='boolean'?e['completed']:null]);
         }
         if(row.kind==='checkIns'&&Array.isArray(row.data))for(const raw of row.data){
           if(!raw||typeof raw!=='object'||Array.isArray(raw))continue;
           const c=raw as Record<string,Json|undefined>;
           const number=(key:string)=>typeof c[key]==='number'?c[key] as number:null;
-          daily.push([s.subject_id,s.study_group,includeDates&&studyDay(c.date,s.enrolled_at)!==null?String(c.date).slice(0,10):null,studyDay(c.date,s.enrolled_at),number('prs'),number('sleepHours'),number('sleepQuality'),number('moodRating'),number('academicStress'),number('muscleSoreness'),number('boundaryIntegrity'),c['scoreVersion']==='aegis-balance-v1'?'aegis-balance-v1':'legacy-unversioned']);
+          daily.push([s.subject_id,s.study_group,includeDates&&studyDay(c['date'],s.enrolled_at)!==null?String(c['date']).slice(0,10):null,studyDay(c['date'],s.enrolled_at),number('prs'),number('sleepHours'),number('sleepQuality'),number('moodRating'),number('academicStress'),number('muscleSoreness'),number('boundaryIntegrity'),c['scoreVersion']==='aegis-balance-v1'?'aegis-balance-v1':'legacy-unversioned']);
         }
       }
     }if(subjects.length<500)break;
