@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useTheme } from '../context/ThemeContext';
 import { WaterLogItem } from '../types';
+import {useAccountState} from '../cloud/useCloudState';
+import {localDay} from '../cloud/studyDay';
 import {
   Droplets,
   Plus,
@@ -38,40 +40,10 @@ export const HydrationTrackerCard: React.FC<HydrationTrackerCardProps> = ({ onWa
   });
 
   // Daily target stored internally in mL (default 100 oz ≈ 2960 mL)
-  const [targetMl, setTargetMl] = useState<number>(() => {
-    try {
-      const saved = localStorage.getItem('aegis_hydration_target_ml');
-      return saved ? Number(saved) : 2960; // ~100 oz
-    } catch {
-      return 2960;
-    }
-  });
+  const [targetMl, setTargetMl] = useAccountState<number>('hydrationTarget',2960);
 
   // Today's logs
-  const [logs, setLogs] = useState<WaterLogItem[]>(() => {
-    try {
-      const today = new Date().toISOString().split('T')[0];
-      const saved = localStorage.getItem(`aegis_hydration_logs_${today}`);
-      if (saved) return JSON.parse(saved);
-      // Sample baseline intake for realistic student-athlete day
-      return [
-        {
-          id: 'w-1',
-          amountMl: 475, // ~16 oz morning hydration
-          timestamp: '07:15 AM',
-          note: 'Morning wake-up electrolyte glass',
-        },
-        {
-          id: 'w-2',
-          amountMl: 710, // ~24 oz workout bottle
-          timestamp: '11:30 AM',
-          note: 'Post-training recovery bottle',
-        },
-      ];
-    } catch {
-      return [];
-    }
-  });
+  const [logs, setLogs] = useAccountState<WaterLogItem[]>('waterLogs',[]);
 
   const [customAmount, setCustomAmount] = useState<string>('');
   const [isEditingTarget, setIsEditingTarget] = useState<boolean>(false);
@@ -87,25 +59,8 @@ export const HydrationTrackerCard: React.FC<HydrationTrackerCardProps> = ({ onWa
     }
   }, [unit]);
 
-  useEffect(() => {
-    try {
-      localStorage.setItem('aegis_hydration_target_ml', String(targetMl));
-    } catch {
-      // ignore
-    }
-  }, [targetMl]);
-
-  useEffect(() => {
-    try {
-      const today = new Date().toISOString().split('T')[0];
-      localStorage.setItem(`aegis_hydration_logs_${today}`, JSON.stringify(logs));
-    } catch {
-      // ignore
-    }
-  }, [logs]);
-
   // Compute total intake
-  const totalMl = logs.reduce((sum, item) => sum + item.amountMl, 0);
+  const totalMl = logs.filter(item=>localDay(new Date(item.timestamp))===localDay()).reduce((sum, item) => sum + item.amountMl, 0);
   const totalOz = Math.round(totalMl / ML_PER_OZ);
 
   const displayTarget = unit === 'oz' ? Math.round(targetMl / ML_PER_OZ) : targetMl;
@@ -129,7 +84,7 @@ export const HydrationTrackerCard: React.FC<HydrationTrackerCardProps> = ({ onWa
     const newItem: WaterLogItem = {
       id: 'water-' + Date.now(),
       amountMl,
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      timestamp: new Date().toISOString(),
       note: note || (unit === 'oz' ? `${amountInCurrentUnit} oz` : `${amountInCurrentUnit} mL`),
     };
 
