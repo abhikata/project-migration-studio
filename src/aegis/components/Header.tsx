@@ -74,10 +74,10 @@ export const Header: React.FC<HeaderProps> = ({
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Top Bar: Identity, Welcoming greeting, and Controls */}
-        <div className="flex items-center justify-between h-20 gap-4">
+        <div className="flex flex-wrap sm:flex-nowrap items-center justify-between min-h-20 py-3 gap-3">
           
           {/* Left: Minimalist Brand & Welcoming Header */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 shrink-0">
             {/* Subtle architectural emblem in muted sage */}
             <div
               className={`w-10 h-10 rounded-[10px] flex items-center justify-center font-serif text-lg font-medium border transition-colors ${
@@ -106,7 +106,7 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
 
           {/* Right: Crisp Dark/Light Mode Toggle + Key Actions */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          <div className="flex items-center flex-wrap gap-2 sm:gap-3">
             
             {/* Dark / Light Mode Toggle Switch (Prominent in Top Right) */}
             <ThemeToggle />

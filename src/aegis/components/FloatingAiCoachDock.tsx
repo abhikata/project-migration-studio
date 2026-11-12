@@ -495,7 +495,7 @@ export const FloatingAiCoachDock: React.FC<FloatingAiCoachDockProps> = ({
             }`}
           >
             {/* Left Side: Status */}
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
               <div
                 className={`w-8 h-8 rounded-[8px] border flex items-center justify-center shrink-0 ${
                   isDark
@@ -506,8 +506,8 @@ export const FloatingAiCoachDock: React.FC<FloatingAiCoachDockProps> = ({
                 <Sparkles className="w-4 h-4" />
               </div>
 
-              <div>
-                <div className="flex items-center gap-2">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-serif font-normal tracking-tight">
                     Wellness & Burnout Coach
                   </span>

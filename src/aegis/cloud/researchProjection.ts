@@ -33,6 +33,8 @@ export function projectResearchData(kind: string, data: unknown, enrollment: str
     if (!raw || typeof raw!=='object' || Array.isArray(raw)) return null;
     return Object.fromEntries(allowed.flatMap<[string,unknown]>(key=>{
       const value=(raw as Record<string,unknown>)[key];
+      if(value!==null && typeof value!=='string' && typeof value!=='number' && typeof value!=='boolean')return [];
+      if(typeof value==='number'&&!Number.isFinite(value))return [];
       if (['date','timestamp','lastWorkedDate'].includes(key)) {
         const relative=studyDay(value,enrollment);
         if(relative===null)return [];

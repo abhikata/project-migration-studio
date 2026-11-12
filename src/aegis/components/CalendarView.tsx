@@ -140,7 +140,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
         
         {/* Left Column: Month Matrix */}
         <div
-          className={`lg:col-span-8 border rounded-[12px] p-6 transition-colors duration-200 space-y-4 ${
+          className={`min-w-0 lg:col-span-8 border rounded-[12px] p-3 sm:p-6 transition-colors duration-200 space-y-4 ${
             isDark
               ? 'bg-[#1F2429] border-[#2B323A] text-[#EAECEE]'
               : 'bg-white border-[#EFECE6] text-[#1A2129] shadow-[0_2px_16px_rgba(26,33,41,0.03)]'
@@ -170,7 +170,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           </div>
 
           {/* Weekday Names Header */}
-          <div className="grid grid-cols-7 gap-2 text-center text-xs font-sans font-medium opacity-60 uppercase tracking-wider py-1">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center text-xs font-sans font-medium opacity-60 uppercase tracking-wider py-1">
             <span>Sun</span>
             <span>Mon</span>
             <span>Tue</span>
@@ -181,7 +181,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
           </div>
 
           {/* Days Grid */}
-          <div className="grid grid-cols-7 gap-2">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2">
             {/* Offset for Thursday Oct 1 (4 empty cells: Sun, Mon, Tue, Wed) */}
             {Array.from({length:month.getDay()},(_,i)=><div key={`offset-${i}`} className="h-16 sm:h-20"/>)}
 
@@ -193,7 +193,7 @@ export const CalendarView: React.FC<CalendarViewProps> = ({
                 <button
                   key={d.dayNum}
                   onClick={() => setSelectedDate(d.dateStr)}
-                  className={`h-16 sm:h-20 p-2 rounded-[8px] border text-left flex flex-col justify-between transition cursor-pointer ${
+                  className={`min-w-0 h-16 sm:h-20 p-1 sm:p-2 rounded-[8px] border text-left flex flex-col justify-between transition cursor-pointer ${
                     isSelected
                       ? isDark
                         ? 'bg-[#243028] border-[#61876E] shadow-sm'
