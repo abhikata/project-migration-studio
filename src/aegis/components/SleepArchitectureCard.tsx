@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useTheme } from '../context/ThemeContext';
+import {useAccountState} from '../cloud/useCloudState';
 import { Moon, Thermometer, Sun, Check, AlarmClock, ArrowRight, Sparkles, CheckCircle2 } from 'lucide-react';
 
 interface SleepArchitectureCardProps {
@@ -18,9 +19,9 @@ export const SleepArchitectureCard: React.FC<SleepArchitectureCardProps> = ({
   const { isDark } = useTheme();
   const [currentHours, setCurrentHours] = useState(sleepHours);
   const [currentQuality, setCurrentQuality] = useState(sleepQuality);
-  const [bedroomTemp, setBedroomTemp] = useState(67);
-  const [circadianSunlightLogged, setCircadianSunlightLogged] = useState(true);
-  const [digitalSunsetActive, setDigitalSunsetActive] = useState(false);
+  const [bedroomTemp, setBedroomTemp] = useAccountState('bedroomTemp',67);
+  const [circadianSunlightLogged, setCircadianSunlightLogged] = useAccountState('circadianSunlightLogged',false);
+  const [digitalSunsetActive, setDigitalSunsetActive] = useAccountState('digitalSunsetActive',false);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
   useEffect(() => {

@@ -20,6 +20,7 @@ export async function buildResearchDataset(includeDates:boolean) {
       const {data:rows,error}=await supabaseAdmin.from('user_data').select('kind,data,updated_at').eq('user_id',s.user_id);
       if(error)throw error;
       for(const row of rows??[]){
+        if(s.study_group==='A'&&row.kind!=='checkIns')continue;
         const safe=projectResearchData(row.kind,row.data,s.enrolled_at,includeDates) as Json;
         records.push({subject_id:s.subject_id,study_group:s.study_group,kind:row.kind,updated_study_day:studyDay(row.updated_at,s.enrolled_at),data:safe});
         if(row.kind==='calendarEvents'&&Array.isArray(row.data))for(const raw of row.data){
