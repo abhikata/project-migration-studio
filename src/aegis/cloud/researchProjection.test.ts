@@ -15,3 +15,6 @@ it('does not export journal text or conversations',()=>{
 it('returns null rather than NaN or guessed dates',()=>{
  expect(studyDay(undefined,'2026-11-07')).toBeNull();expect(studyDay('2026-02-30','2026-11-07')).toBeNull();expect(studyDay('2026-11-08','invalid')).toBeNull();
 });
+it('rejects nested private content disguised as an allowed observation',()=>{
+ expect(projectResearchData('checkIns',[{prs:{phoneNumber:1234},sleepHours:Infinity,moodRating:7}],'2026-11-07',false)).toEqual([{moodRating:7}]);
+});
