@@ -1,14 +1,16 @@
 # Work
-- [ ] Build researcher export screen and Google Sheets export with graph-ready score rows and protected subject datasets.
-- [ ] Verify phone/computer home-screen support and add installation controls where available.
-- [ ] Create isolated A/B test accounts and test saved data, group UI, export permissions, and main feature flows.
-- [ ] Strengthen check-ins, journal, habits, tasks, meals, calendar persistence and remove sample observations.
-- [ ] Group A daily completion screen after successful save.
+- [x] Build researcher export screen and Google Sheets export with graph-ready score rows and protected subject datasets; Sheets readback passed.
+- [x] Verify phone/computer layouts, manifest/icons, and installation controls.
+- [x] Create isolated A/B test accounts and test saved data, group UI, export permissions, withdrawal, and main screen flows.
+- [x] Strengthen check-ins, journal, habits, tasks, meals, calendar, workouts, hydration and coach persistence; core collections survived refresh/logout.
+- [x] Group A daily completion screen after successful save and return that day.
 - [x] Implement permanent database-assigned study groups; Group A sliders only, Group B full app.
 - [x] Add manifest-only PWA home-screen access; phone installation needs published-app verification.
-- [ ] Verify assignment, Group A/B screens and check-in refresh persistence end-to-end using isolated test accounts, never enroll the requesting user.
+- [x] Verify assignment, Group A/B screens and check-in refresh persistence end-to-end using isolated test accounts, never enroll the requesting user.
 - [x] Explain and consistently record the current recovery-score formula; score tests pass.
 - [x] Implement subject-ID exports with study group and protected researcher access; privacy tests pass.
-- [ ] Verify actual export download and Google Sheets readback with a temporary researcher test account; clean up test accounts afterward.
+- [x] Verify actual export download and Google Sheets readback with a temporary researcher test account; remove test accounts and clear the verification sheet afterward.
+- [ ] Verify real phone/computer installation — blocked: app has not been published; manifest-only, online access, no offline mode requested.
+- [ ] Grant the requesting researcher export access — blocked: no verified researcher role assigned to the requesting account; never grant privileged access to an unspecified account.
 - [ ] Google Calendar connection and sync — blocked: connector setup declined; no workspace OAuth client configured.
 - [x] Verify Google provider enabled and authenticated study setup / nonparticipant app access.
