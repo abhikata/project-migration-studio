@@ -20,6 +20,7 @@ export type Database = {
           terms_version: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string
           terms_version: string
@@ -40,6 +41,7 @@ export type Database = {
           researcher_id: string
           subject_count: number
         }
+        ComputedFields: never
         Insert: {
           exported_at?: string
           id?: string
@@ -67,6 +69,7 @@ export type Database = {
           user_id: string
           withdrawn_at: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_at?: string | null
           assignment_version?: string | null
@@ -91,19 +94,20 @@ export type Database = {
       }
       user_data: {
         Row: {
-          data: Json
+          data: NonNullable<Json>
           kind: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          data?: Json
+          data?: NonNullable<Json>
           kind: string
           updated_at?: string
           user_id: string
         }
         Update: {
-          data?: Json
+          data?: NonNullable<Json>
           kind?: string
           updated_at?: string
           user_id?: string
@@ -116,6 +120,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: string
