@@ -33,7 +33,7 @@ export function ControlCheckIn({userId,subjectId}:{userId:string;subjectId:strin
     const date=localDay();
     const row:DailyCheckIn={...inputs,id:crypto.randomUUID(),date,prs:score,scoreVersion:SCORE_VERSION,trainingIntensityRpe:inputs.muscleSoreness,journalText:'',prescriptions:[]};
     const next=[...rows.filter(r=>r.date!==date),row];
-    const {error}=await supabase.from('user_data').upsert({user_id:userId,kind:'checkIns',data:next as unknown as import('@/integrations/supabase/types').Json,updated_at:new Date().toISOString()});
+    const {error}=await supabase.from('user_data').upsert({user_id:userId,kind:'checkIns',data:next as unknown as NonNullable<import('@/integrations/supabase/types').Json>,updated_at:new Date().toISOString()});
     setBusy(false);if(error)return setMessage('Not saved — '+error.message);setRows(next);setMessage('Check-in saved.');
   };
   return <div className="min-h-screen bg-background text-foreground">

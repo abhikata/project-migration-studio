@@ -44,7 +44,7 @@ export function useCloudState<T>(userId: string, kind: string, initial: T): [T, 
     latest.current=next;dirty.current=true;setValue(next);setSaving(true);
     window.dispatchEvent(new CustomEvent('aegis-save-status',{detail:{kind,saving:true,error:null}}));
     writes.current=writes.current.then(async()=>{
-      const {error}=await supabase.from('user_data').upsert({user_id:userId,kind,data:next as unknown as Json,updated_at:new Date().toISOString()});
+      const {error}=await supabase.from('user_data').upsert({user_id:userId,kind,data:next as unknown as NonNullable<Json>,updated_at:new Date().toISOString()});
       if(latest.current===next){setError(error?.message??null);dirty.current=!!error;setSaving(false);}
     }).catch(e=>{if(latest.current===next){dirty.current=true;setError(e instanceof Error?e.message:'Save failed');setSaving(false);}});
   };
